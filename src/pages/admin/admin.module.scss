@@ -1,0 +1,802 @@
+@use "sass:map";
+@use "@/styles/utils/mixin.module" as *;
+@use "@/styles/utils/variables.module" as *;
+@use "@/styles/utils/maps.module" as *;
+
+.admin {
+  min-height: 100vh;
+  display: flex;
+  background: $brand-cream;
+  color: $text-main;
+
+  @include respond(md) {
+    flex-direction: column;
+  }
+}
+
+.sidebar {
+  @include flex($direction: column, $align: stretch);
+
+  width: 260px;
+  flex-shrink: 0;
+  height: 100vh;
+  padding: 28px 20px;
+
+  position: sticky;
+  top: 0;
+
+  background: $brand-white;
+  border-right: 1px solid $border-soft;
+
+  z-index: map.get($z-indexes, header);
+
+  @include respond(lg) {
+    width: 220px;
+  }
+
+  @include respond(md) {
+    width: 100%;
+    height: auto;
+    position: static;
+    padding: 20px;
+    border-right: none;
+    border-bottom: 1px solid $border-soft;
+  }
+}
+
+.brand {
+  @include flex($direction: row, $gap: 12px, $align: center);
+
+  margin-bottom: 48px;
+
+  h2 {
+    margin: 0;
+
+    @include font(
+      21px,
+      $weight: map.get($font-weights, extra-bold),
+      $height: 1.2,
+      $color: $brand-primary
+    );
+  }
+
+  span {
+    @include font(
+      12px,
+      $weight: map.get($font-weights, regular),
+      $height: 1.5,
+      $color: $text-muted
+    );
+  }
+
+  @include respond(md) {
+    margin-bottom: 20px;
+  }
+}
+
+.brandIcon {
+  @include flex($align: center, $justify: center);
+
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+
+  background: $brand-primary-light;
+  border-radius: $radius-md;
+
+  font-size: 24px;
+}
+
+.navigation {
+  @include flex($direction: column, $gap: 8px);
+
+  @include respond(md) {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}
+
+.navigationItem,
+.activeNavigation {
+  @include flex($direction: row, $gap: 13px, $align: center);
+
+  width: 100%;
+  padding: 14px 16px;
+
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+
+  text-align: left;
+  cursor: pointer;
+
+  @include font(
+    14px,
+    $weight: map.get($font-weights, semibold),
+    $height: 1.4,
+    $color: $text-muted
+  );
+
+  transition: $transition-fast;
+
+  span {
+    font-size: 20px;
+  }
+
+  &:hover {
+    background: $brand-primary-light;
+    color: $brand-primary;
+  }
+
+  @include respond(md) {
+    width: auto;
+    flex: 0 0 auto;
+  }
+}
+
+.activeNavigation {
+  background: $brand-primary-light;
+  color: $brand-primary;
+}
+
+.sidebarFooter {
+  margin-top: auto;
+  padding-top: 28px;
+
+  a {
+    text-decoration: none;
+    transition: $transition-fast;
+
+    @include font(
+      13px,
+      $weight: map.get($font-weights, medium),
+      $color: $text-muted
+    );
+
+    &:hover {
+      color: $brand-primary;
+    }
+  }
+
+  @include respond(md) {
+    margin-top: 20px;
+    padding-top: 0;
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 40px;
+
+  @include respond(lg) {
+    padding: 24px;
+  }
+
+  @include respond(sm) {
+    padding: 18px;
+  }
+}
+
+.header {
+  @include flex(
+    $direction: row,
+    $gap: 20px,
+    $align: flex-start,
+    $justify: space-between
+  );
+
+  margin-bottom: 40px;
+
+  h1 {
+    margin: 10px 0;
+
+    @include font(
+      clamp(26px, 3vw, 36px),
+      $weight: map.get($font-weights, extra-bold),
+      $height: 1.2,
+      $color: $brand-dark
+    );
+  }
+
+  p {
+    margin: 0;
+
+    @include font(
+      14px,
+      $weight: map.get($font-weights, regular),
+      $height: 1.6,
+      $color: $text-muted
+    );
+  }
+
+  @include respond(md) {
+    flex-direction: column;
+  }
+}
+
+.eyebrow {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+
+  @include font(
+    11px,
+    $weight: map.get($font-weights, extra-bold),
+    $height: 1.4,
+    $color: $brand-primary
+  );
+}
+
+.adminBadge {
+  @include flex($direction: row, $gap: 8px, $align: center);
+
+  padding: 11px 16px;
+
+  border: 1px solid $border-soft;
+  border-radius: $radius-pill;
+  background: $brand-white;
+
+  white-space: nowrap;
+
+  @include font(
+    12px,
+    $weight: map.get($font-weights, semibold),
+    $color: $brand-dark
+  );
+}
+
+.onlineDot {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+  background: #2c9562;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+
+  @include respond(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.statCard {
+  padding: 28px;
+
+  background: $brand-white;
+  border: 1px solid $border-soft;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-soft;
+
+  @include lift-hover;
+
+  p {
+    margin: 12px 0;
+
+    @include font(
+      13px,
+      $weight: map.get($font-weights, regular),
+      $height: 1.5,
+      $color: $text-muted
+    );
+  }
+
+  h2 {
+    margin: 0 0 8px;
+
+    @include font(
+      34px,
+      $weight: map.get($font-weights, extra-bold),
+      $height: 1.2,
+      $color: $brand-dark
+    );
+  }
+
+  > span:last-child {
+    @include font(
+      11px,
+      $weight: map.get($font-weights, regular),
+      $color: $text-soft
+    );
+  }
+}
+
+.statIcon {
+  @include flex($align: center, $justify: center);
+
+  width: 44px;
+  height: 44px;
+
+  background: $brand-primary-light;
+  border-radius: $radius-sm;
+
+  font-size: 22px;
+}
+
+.welcomeCard {
+  @include flex(
+    $direction: row,
+    $gap: 28px,
+    $align: center,
+    $justify: space-between
+  );
+
+  padding: 38px;
+  margin-bottom: 28px;
+
+  border-radius: $radius-xl;
+
+  background: linear-gradient(120deg, $brand-primary-light 0%, #fff2e9 100%);
+
+  overflow: hidden;
+
+  h2 {
+    margin: 12px 0;
+
+    @include font(
+      clamp(21px, 2.3vw, 30px),
+      $weight: map.get($font-weights, extra-bold),
+      $height: 1.4,
+      $color: $brand-dark
+    );
+  }
+
+  p {
+    max-width: 440px;
+    margin-bottom: 24px;
+
+    @include font(
+      14px,
+      $weight: map.get($font-weights, regular),
+      $height: 1.8,
+      $color: $text-muted
+    );
+  }
+
+  @include respond(sm) {
+    padding: 24px;
+  }
+}
+
+.welcomeLabel {
+  letter-spacing: 1.5px;
+
+  @include font(
+    11px,
+    $weight: map.get($font-weights, extra-bold),
+    $height: 1.4,
+    $color: $brand-primary
+  );
+}
+
+.welcomeDecoration {
+  font-size: 110px;
+  opacity: 0.75;
+
+  @include respond(sm) {
+    display: none;
+  }
+}
+
+.primaryButton {
+  @include flex($direction: row, $align: center, $justify: center);
+
+  display: inline-flex;
+  padding: 13px 20px;
+
+  border: none;
+  border-radius: $radius-sm;
+
+  background: $brand-primary;
+  color: $text-white;
+
+  cursor: pointer;
+  text-decoration: none;
+
+  @include font(
+    13px,
+    $weight: map.get($font-weights, bold),
+    $height: 1.4,
+    $color: $text-white
+  );
+
+  transition: $transition-normal;
+
+  &:hover {
+    background: $brand-dark;
+    transform: translateY(-2px);
+  }
+}
+
+.tableCard {
+  background: $brand-white;
+  border: 1px solid $border-soft;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-soft;
+
+  overflow: hidden;
+}
+
+.tableHeader {
+  @include flex(
+    $direction: row,
+    $gap: 20px,
+    $align: center,
+    $justify: space-between
+  );
+
+  padding: 28px;
+  border-bottom: 1px solid $border-soft;
+
+  h2 {
+    margin: 0 0 8px;
+
+    @include font(
+      19px,
+      $weight: map.get($font-weights, bold),
+      $height: 1.4,
+      $color: $brand-dark
+    );
+  }
+
+  p {
+    margin: 0;
+
+    @include font(
+      12px,
+      $weight: map.get($font-weights, regular),
+      $height: 1.5,
+      $color: $text-muted
+    );
+  }
+
+  @include respond(sm) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.searchInput {
+  width: 240px;
+  max-width: 100%;
+  padding: 12px 16px;
+
+  border: 1px solid $border-soft;
+  border-radius: $radius-sm;
+
+  outline: none;
+  background: $brand-cream;
+
+  @include font(
+    13px,
+    $weight: map.get($font-weights, regular),
+    $color: $text-main
+  );
+
+  transition: $transition-fast;
+
+  &:focus {
+    border-color: $brand-primary;
+  }
+
+  @include respond(sm) {
+    width: 100%;
+  }
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+
+  th {
+    padding: 17px 20px;
+    text-align: left;
+
+    background: $brand-cream;
+
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+
+    @include font(
+      11px,
+      $weight: map.get($font-weights, semibold),
+      $color: $text-muted
+    );
+  }
+
+  td {
+    padding: 19px 20px;
+    border-top: 1px solid $border-soft;
+    white-space: nowrap;
+
+    @include font(
+      13px,
+      $weight: map.get($font-weights, regular),
+      $color: $text-main
+    );
+  }
+
+  tbody tr {
+    transition: $transition-fast;
+
+    &:hover {
+      background: $brand-cream;
+    }
+  }
+}
+
+.productName {
+  font-weight: map.get($font-weights, bold);
+  color: $brand-dark;
+}
+
+.suggestedPrice {
+  color: $brand-primary;
+  font-weight: map.get($font-weights, extra-bold);
+}
+
+.discountBadge,
+.neutralBadge {
+  display: inline-block;
+  padding: 7px 12px;
+
+  border-radius: $radius-pill;
+
+  @include font(11px, $weight: map.get($font-weights, bold));
+}
+
+.discountBadge {
+  background: #e8f7ee;
+  color: #2c9562;
+}
+
+.neutralBadge {
+  background: $brand-primary-light;
+  color: $text-muted;
+}
+
+.lowStock,
+.normalStock {
+  font-weight: map.get($font-weights, bold);
+}
+
+.lowStock {
+  color: #d95065;
+}
+
+.normalStock {
+  color: #2c9562;
+}
+
+.reason {
+  color: $text-muted;
+}
+
+.emptyState {
+  padding: 40px;
+  text-align: center;
+
+  @include font(
+    14px,
+    $weight: map.get($font-weights, regular),
+    $color: $text-muted
+  );
+}
+
+.statusPage {
+  @include flex(
+    $direction: column,
+    $gap: 14px,
+    $align: center,
+    $justify: center
+  );
+
+  min-height: 100vh;
+  padding: 28px;
+
+  background: $brand-cream;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+
+    @include font(
+      26px,
+      $weight: map.get($font-weights, bold),
+      $color: $brand-dark
+    );
+  }
+
+  p {
+    margin-bottom: 12px;
+
+    @include font(
+      14px,
+      $weight: map.get($font-weights, regular),
+      $color: $text-muted
+    );
+  }
+}
+
+.loader {
+  width: 44px;
+  height: 44px;
+
+  border: 4px solid $brand-primary-light;
+  border-top-color: $brand-primary;
+  border-radius: 50%;
+
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sectionTitle {
+  margin: 4px 0 18px;
+
+  @include font(
+    19px,
+    $weight: map.get($font-weights, bold),
+    $color: $brand-dark
+  );
+}
+
+.salesStatsGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @include respond(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.salesStatsGrid .statCard h2 {
+  font-size: clamp(23px, 2.5vw, 34px);
+  overflow-wrap: anywhere;
+}
+
+.topProductsCard {
+  margin-bottom: 28px;
+}
+
+.topProductsTable {
+  min-width: 520px;
+}
+
+.salesChartCard {
+  margin: 0 0 30px;
+  padding: 28px;
+  background: $brand-white;
+  border: 1px solid $border-soft;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-soft;
+
+  @include respond(sm) {
+    padding: 20px 14px;
+  }
+}
+
+.salesChartHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+
+  h2 {
+    margin: 0 0 7px;
+    @include font(19px, $weight: map.get($font-weights, bold), $color: $brand-dark);
+  }
+
+  p {
+    margin: 0;
+    @include font(12px, $weight: map.get($font-weights, regular), $color: $text-muted);
+  }
+}
+
+.chartControls,
+.chartMetricToggle {
+  display: inline-flex;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid $border-soft;
+  border-radius: $radius-sm;
+  background: $brand-cream;
+}
+
+.chartMetricToggle {
+  margin: 12px 0 18px;
+}
+
+.chartButton,
+.chartActiveButton {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  @include font(12px, $weight: map.get($font-weights, semibold), $color: $text-muted);
+
+  &:focus-visible {
+    outline: 2px solid $brand-primary;
+    outline-offset: 2px;
+  }
+}
+
+.chartActiveButton {
+  background: $brand-white;
+  box-shadow: 0 1px 6px rgb(60 35 45 / 9%);
+  color: $brand-primary;
+}
+
+.chartSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 42px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  span {
+    @include font(12px, $weight: map.get($font-weights, medium), $color: $text-muted);
+  }
+
+  strong {
+    @include font(23px, $weight: map.get($font-weights, bold), $color: $brand-dark);
+  }
+}
+
+.chartCanvas {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.chartSvg {
+  display: block;
+  width: 100%;
+  min-width: 470px;
+  height: auto;
+}
+
+.chartFeedback {
+  padding: 60px 12px;
+  text-align: center;
+  @include font(14px, $weight: map.get($font-weights, regular), $color: $text-muted);
+}
+
+.chartNote {
+  margin: 5px 0 0;
+  @include font(11px, $weight: map.get($font-weights, regular), $color: $text-muted);
+}
+
+.chartControls {
+  flex-wrap: wrap;
+}

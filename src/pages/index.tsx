@@ -1,18 +1,18 @@
-export {default as Home} from "./home"
-export {default as Contact} from "./contact"
-export {default as Shop} from "./shop"
-export {default as ProductDetail} from "./shop/details"
+import { lazy } from "react";
+export const Home = lazy(() => import("./home"));
+export const Contact = lazy(() => import("./contact"));
+export const Shop = lazy(() => import("./shop"));
+export const ProductDetail = lazy(() => import("./shop/details"));
+export const Admin = lazy(() => import("./admin/AdminDashboard"));
+export const AccountDetails = lazy(() => import("./account/accountDetail"));
+export const Wishlist = lazy(() => import("./account/wishlist"));
+export const Orders = lazy(() => import("./account/orders"));
 
-export {default as AccountDetails} from "./account/accountDetail"
-export {default as Wishlist} from "./account/wishlist"
-export { default as Orders } from "./account/orders"
+export const Login = lazy(() => import("./auth/login"));
+export const Register = lazy(() => import("./auth/register"));
+export const LostPassword = lazy(() => import("./auth/lostPassword"));
 
-export {default as Login} from "./auth/login"
-export {default as Register} from "./auth/register"
-export {default as LostPassword} from "./auth/lostPassword"
-
-
-export { default as Cart } from "./cart"
-export { default as Checkout } from "./checkout"
-export { default as Confirmation } from "./confirmation"
-export { default as ErrorPage } from "./error"
+export const Cart = lazy(() => import("./cart"));
+export const Checkout = lazy(() => import("./checkout"));
+export const Confirmation = lazy(() => import("./confirmation"));
+export const ErrorPage = lazy(() => import("./error"));
