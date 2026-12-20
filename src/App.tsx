@@ -1,9 +1,8 @@
-import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import React, { Suspense, useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 
-import "./App.css";
-
-import i18n from "@/i18n";
+import { supportedLngs } from "@/i18n";
 import publicRoutes from "@/routes";
 import { LanguageMiddleware } from "@/routes/middlewares";
 import { getMeThunk } from "@/store/authSlice";
@@ -11,47 +10,50 @@ import { fetchWishlist, restoreGuestWishlist } from "@/store/wishlistSlice";
 import { fetchCart, restoreGuestCart } from "@/store/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
 
-const App = () => {
+export default function App() {
   const dispatch = useAppDispatch();
   const accessToken = useAppSelector((state) => state.auth.accessToken);
 
-  const supportedLngs = i18n.options.supportedLngs || [
-    i18n.options.fallbackLng,
-  ];
+  const { i18n } = useTranslation();
 
-useEffect(() => {
-  if (accessToken) {
-    dispatch(getMeThunk());
-    dispatch(fetchWishlist());
-    dispatch(fetchCart());
-  } else {
-    dispatch(restoreGuestWishlist());
-    dispatch(restoreGuestCart());
-  }
-}, [accessToken, dispatch]);
+  useEffect(() => {
+    if (accessToken) void dispatch(getMeThunk());
+  }, [accessToken, dispatch]);
+
+  useEffect(() => {
+    if (accessToken) {
+      void dispatch(fetchWishlist());
+      void dispatch(fetchCart());
+    } else {
+      dispatch(restoreGuestWishlist());
+      dispatch(restoreGuestCart());
+    }
+  }, [accessToken, dispatch, i18n.language]);
 
   return (
-    <Routes>
-      {publicRoutes.map((route, index) => (
-        <React.Fragment key={index}>
-          <Route
-            path={route.path}
-            element={<LanguageMiddleware>{route.component}</LanguageMiddleware>}
-          />
-
-          {supportedLngs.map((lng) => (
+    <Suspense fallback={null}>
+      <Routes>
+        {publicRoutes.map((route, index) => (
+          <React.Fragment key={index}>
             <Route
-              key={`${index}-${lng}`}
-              path={`/${lng}/${route.path.replace("/", "")}`}
+              path={route.path}
               element={
                 <LanguageMiddleware>{route.component}</LanguageMiddleware>
               }
             />
-          ))}
-        </React.Fragment>
-      ))}
-    </Routes>
-  );
-};
 
-export default App;
+            {supportedLngs.map((lng) => (
+              <Route
+                key={`${index}-${lng}`}
+                path={`/${lng}/${route.path.replace("/", "")}`}
+                element={
+                  <LanguageMiddleware>{route.component}</LanguageMiddleware>
+                }
+              />
+            ))}
+          </React.Fragment>
+        ))}
+      </Routes>
+    </Suspense>
+  );
+}

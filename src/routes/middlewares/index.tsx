@@ -1,1 +1,1 @@
-export { default as LanguageMiddleware } from './language';
+export { default as LanguageMiddleware } from "./language";

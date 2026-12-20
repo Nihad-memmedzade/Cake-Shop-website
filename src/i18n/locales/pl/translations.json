@@ -95,6 +95,15 @@
       "freeShipping": "Darmowa dostawa",
       "vat": "VAT",
       "total": "Razem"
+    },
+    "validation": {
+      "searchLength": "Wpisz od 2 do 300 znaków.",
+      "catalogFailed": "Nie udało się wczytać produktów. Spróbuj ponownie.",
+      "stock": "Brak wystarczającej liczby produktów.",
+      "size": "Wybierz dostępny rozmiar.",
+      "cart": "Nie udało się zaktualizować koszyka. Spróbuj ponownie.",
+      "checkout": "Sprawdź koszyk i spróbuj ponownie.",
+      "loadingOrders": "Ładowanie zamówień…"
     }
   },
   "pages": {
@@ -192,6 +201,11 @@
           "priceHigh": "Cena: od najwyższej",
           "ratingHigh": "Ocena: od najwyższej",
           "bestSeller": "Bestseller"
+        },
+        "searchModes": {
+          "label": "Metoda wyszukiwania",
+          "hybrid": "Hybrydowe",
+          "semantic": "AI semantyczne"
         }
       },
       "empty": {
@@ -325,10 +339,10 @@
         "name": "Imię *",
         "email": "Adres email *",
         "message": "Twoja wiadomość",
-        "submit": "Wyślij",
+        "submit": "Sprawdź formularz",
         "requiredError": "Wypełnij wszystkie wymagane pola.",
         "emailError": "Wpisz poprawny adres email.",
-        "success": "Twoja wiadomość została wysłana pomyślnie."
+        "success": "Wersja demonstracyjna nie wysyła wiadomości. Użyj podanego adresu e-mail."
       }
     },
     "account": {
@@ -376,7 +390,14 @@
         "status": {
           "pending": "Oczekujące",
           "confirmed": "Potwierdzone",
-          "cancelled": "Anulowane"
+          "cancelled": "Anulowane",
+          "completed": "Zrealizowane",
+          "delivered": "Dostarczone",
+          "processing": "W przygotowaniu",
+          "shipped": "Wysłane",
+          "paid": "Opłacone",
+          "refunded": "Zwrócone",
+          "unknown": "Nieznany"
         }
       },
       "wishlist": {
@@ -438,12 +459,12 @@
       },
       "lostPassword": {
         "title": "PRZYPOMNIJ HASŁO",
-        "subtitle": "Wpisz swój adres e-mail, a wyślemy instrukcje resetowania hasła.",
+        "subtitle": "Możesz sprawdzić format adresu e-mail. W tej wersji nie wysyłamy linków do resetowania hasła.",
         "email": "Adres e-mail *",
-        "submit": "WYŚLIJ LINK RESETUJĄCY",
+        "submit": "SPRAWDŹ ADRES",
         "rememberPassword": "Pamiętasz hasło?",
         "login": "Zaloguj się",
-        "success": "Instrukcje resetowania hasła zostały wysłane na {{email}}.",
+        "success": "Adres {{email}} ma poprawny format. Link nie został wysłany.",
         "errors": {
           "required": "Wpisz swój adres e-mail.",
           "email": "Wpisz poprawny adres e-mail."
@@ -519,7 +540,7 @@
       "emptyTitle": "Nie znaleziono zamówienia",
       "emptyDescription": "Dokończ płatność przed otwarciem potwierdzenia.",
       "backCart": "Wróć do koszyka",
-      "successTitle": "Twoje zamówienie zostało złożone!",
+      "successTitle": "Twoje zamówienie zostało pomyślnie złożone!",
       "successText": "Dziękujemy. Twoje zamówienie zostało przyjęte.",
       "orderNumber": "Numer zamówienia",
       "date": "Data",
@@ -527,7 +548,8 @@
       "cash": "Płatność przy odbiorze",
       "bank": "Przelew bankowy",
       "details": "Szczegóły zamówienia",
-      "emptyItems": "Nie znaleziono produktów w zamówieniu."
+      "emptyItems": "Nie znaleziono produktów w zamówieniu.",
+      "loading": "Ładowanie szczegółów zamówienia..."
     },
     "error": {
       "kicker": "Cake House",

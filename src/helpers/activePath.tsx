@@ -1,8 +1,6 @@
 export const isActivePath = (currentPath: string, itemPath: string) => {
-  // query və hash-i at
   const cleanPath = currentPath.split("?")[0].split("#")[0];
 
-  // HOME üçün
   if (itemPath === "/") {
     return (
       cleanPath === "/" ||
@@ -11,6 +9,5 @@ export const isActivePath = (currentPath: string, itemPath: string) => {
     );
   }
 
-  // Digər səhifələr üçün
   return cleanPath.includes(itemPath);
 };
