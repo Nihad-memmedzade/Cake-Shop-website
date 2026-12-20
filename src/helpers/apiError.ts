@@ -30,3 +30,11 @@ export const getApiErrorMessage = (error: unknown, fallback: string) => {
 
   return fallback;
 };
+
+export function commerceError(error: unknown, fallback: "cart" | "checkout") {
+  if (!axios.isAxiosError(error)) return fallback;
+  const detail = error.response?.data?.detail;
+  if (detail?.message === "Insufficient stock") return "stock";
+  if (detail?.message === "Invalid product size") return "size";
+  return fallback;
+}
