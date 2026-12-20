@@ -1,0 +1,14 @@
+.notice {
+  position: fixed;
+  inset: auto 2rem 2rem;
+  z-index: 99999;
+  margin-inline: auto;
+  max-width: 44rem;
+  padding: 1.4rem;
+  text-align: center;
+  font-size: 1.6rem;
+  color: #b94867;
+  background: #fff7fb;
+  border: 1px solid currentColor;
+  border-radius: 1.2rem;
+}

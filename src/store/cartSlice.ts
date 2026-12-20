@@ -1,262 +1,117 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-
+import { createSlice, createAsyncThunk, isAnyOf } from "@reduxjs/toolkit";
 import {
-  addCartProduct,
-  clearCartProducts,
   getCart,
-  removeCartProduct,
+  addCartProduct,
   updateCartProduct,
-  type AddCartPayload,
-  type RemoveCartPayload,
-  type UpdateCartPayload,
+  removeCartProduct,
 } from "@/api/cart";
-
-import {
-  getStoredJson,
-  removeStoredItem,
-  setStoredJson,
-} from "@/helpers/storage";
+import { getStoredJson, setStoredJson } from "@/helpers/storage";
+import { changeLine, sameLine, type CartAction } from "@/features/cart/model";
 import type { CartItem } from "@/types/cart";
-import type { Product } from "@/types/product";
-
-type AddToCartPayload = Product | CartItem;
+import type { RootState } from "./store";
+import { commerceError } from "@/helpers/apiError";
+import { logout, loginThunk, registerThunk, getMeThunk } from "./authSlice";
 
 type CartState = {
   items: CartItem[];
   loading: boolean;
   error: string | null;
+  requestId?: string;
 };
+type Change = { line: CartItem; action: CartAction };
+const KEY = "guestCart";
+function guestItems() {
+  const stored = getStoredJson<CartItem[]>(KEY, []);
+  return Array.isArray(stored) ? stored : [];
+}
+const initialState: CartState = { items: [], loading: false, error: null };
 
-const GUEST_CART_KEY = "guestCart";
-
-const getCartQuantity = (payload: AddToCartPayload) => {
-  if ("quantity" in payload && payload.quantity > 0) {
-    return payload.quantity;
-  }
-
-  return 1;
-};
-
-const getGuestCart = (): CartItem[] => {
-  return getStoredJson<CartItem[]>(GUEST_CART_KEY, []);
-};
-
-const saveGuestCart = (items: CartItem[]) => {
-  if (!items.length) {
-    removeStoredItem(GUEST_CART_KEY);
-    return;
-  }
-
-  setStoredJson(GUEST_CART_KEY, items);
-};
-
-const getCartItemSize = (item: CartItem | AddToCartPayload) => {
-  return "selectedSize" in item ? item.selectedSize || null : null;
-};
-
-const addItemToCart = (items: CartItem[], payload: AddToCartPayload) => {
-  const quantity = getCartQuantity(payload);
-  const selectedSize = getCartItemSize(payload);
-
-  const existingItem = items.find(
-    (item) => item.id === payload.id && (item.selectedSize || null) === selectedSize,
-  );
-
-  if (existingItem) {
-    existingItem.quantity += quantity;
-    return;
-  }
-
-  items.push({
-    ...payload,
-    quantity,
-    selectedSize,
-  });
-};
-
-const initialState: CartState = {
-  items: getGuestCart(),
-  loading: false,
-  error: null,
-};
-
-export const fetchCart = createAsyncThunk("cart/fetchCart", async () => {
-  const data = await getCart();
-  return data;
-});
-
-export const syncAddCart = createAsyncThunk(
-  "cart/syncAddCart",
-  async (data: AddCartPayload) => {
-    const response = await addCartProduct(data);
-    return response;
+export const fetchCart = createAsyncThunk("cart/load", getCart);
+export const changeCart = createAsyncThunk<
+  CartItem[],
+  Change,
+  { state: RootState; rejectValue: string }
+>(
+  "cart/change",
+  async ({ line, action }, { getState, rejectWithValue }) => {
+    const { cart, auth } = getState();
+    const rows = changeLine(cart.items, line, action);
+    if (!auth.accessToken) {
+      if (!rows) return rejectWithValue("stock");
+      setStoredJson(KEY, rows);
+      return rows;
+    }
+    const payload = { productId: line.id, size: line.selectedSize ?? null };
+    try {
+      if (action === "remove") await removeCartProduct(payload);
+      else if (action === "add")
+        await addCartProduct({ ...payload, quantity: line.quantity });
+      else {
+        const current = cart.items.find((row) => sameLine(row, line));
+        if (!current) return getCart();
+        const quantity = current.quantity + (action === "increase" ? 1 : -1);
+        if (quantity < 1) return cart.items;
+        await updateCartProduct({ ...payload, quantity });
+      }
+      return await getCart();
+    } catch (error) {
+      return rejectWithValue(commerceError(error, "cart"));
+    }
+  },
+  {
+    condition: (_, api) =>
+      !api.getState().cart.loading && !api.getState().orders.loading,
   },
 );
 
-export const syncUpdateCart = createAsyncThunk(
-  "cart/syncUpdateCart",
-  async (data: UpdateCartPayload) => {
-    const response = await updateCartProduct(data);
-    return response;
-  },
-);
-
-export const syncRemoveCart = createAsyncThunk(
-  "cart/syncRemoveCart",
-  async (data: RemoveCartPayload) => {
-    const response = await removeCartProduct(data);
-    return response;
-  },
-);
-
-export const syncClearCart = createAsyncThunk("cart/syncClearCart", async () => {
-  const response = await clearCartProducts();
-  return response;
-});
-
-const cartSlice = createSlice({
+const slice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    addToCart: (state, action: PayloadAction<AddToCartPayload>) => {
-      addItemToCart(state.items, action.payload);
-    },
-
-    addGuestToCart: (state, action: PayloadAction<AddToCartPayload>) => {
-      addItemToCart(state.items, action.payload);
-      saveGuestCart(state.items);
-    },
-
-    removeFromCart: (state, action: PayloadAction<CartItem>) => {
-      state.items = state.items.filter(
-        (item) =>
-          item.id !== action.payload.id ||
-          (item.selectedSize || null) !== (action.payload.selectedSize || null),
-      );
-    },
-
-    removeGuestFromCart: (state, action: PayloadAction<CartItem>) => {
-      state.items = state.items.filter(
-        (item) =>
-          item.id !== action.payload.id ||
-          (item.selectedSize || null) !== (action.payload.selectedSize || null),
-      );
-
-      saveGuestCart(state.items);
-    },
-
-    increaseQuantity: (state, action: PayloadAction<CartItem>) => {
-      const item = state.items.find(
-        (item) =>
-          item.id === action.payload.id &&
-          (item.selectedSize || null) === (action.payload.selectedSize || null),
-      );
-
-      if (item) {
-        item.quantity += 1;
-      }
-    },
-
-    increaseGuestQuantity: (state, action: PayloadAction<CartItem>) => {
-      const item = state.items.find(
-        (item) =>
-          item.id === action.payload.id &&
-          (item.selectedSize || null) === (action.payload.selectedSize || null),
-      );
-
-      if (item) {
-        item.quantity += 1;
-      }
-
-      saveGuestCart(state.items);
-    },
-
-    decreaseQuantity: (state, action: PayloadAction<CartItem>) => {
-      const item = state.items.find(
-        (item) =>
-          item.id === action.payload.id &&
-          (item.selectedSize || null) === (action.payload.selectedSize || null),
-      );
-
-      if (item && item.quantity > 1) {
-        item.quantity -= 1;
-      }
-    },
-
-    decreaseGuestQuantity: (state, action: PayloadAction<CartItem>) => {
-      const item = state.items.find(
-        (item) =>
-          item.id === action.payload.id &&
-          (item.selectedSize || null) === (action.payload.selectedSize || null),
-      );
-
-      if (item && item.quantity > 1) {
-        item.quantity -= 1;
-      }
-
-      saveGuestCart(state.items);
-    },
-
-    clearCart: (state) => {
-      state.items = [];
-    },
-
-    clearGuestCart: (state) => {
-      state.items = [];
-      removeStoredItem(GUEST_CART_KEY);
-    },
-
-    restoreGuestCart: (state) => {
-      state.items = getGuestCart();
+    clearCart: () => initialState,
+    restoreGuestCart: () => ({ ...initialState, items: guestItems() }),
+    dismissCartError(state) {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchCart.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchCart.fulfilled, (state, action) => {
-        state.loading = false;
-        state.items = action.payload;
-        state.error = null;
-      })
-      .addCase(fetchCart.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message || "Error";
-      })
-
-      .addCase(syncAddCart.rejected, (state, action) => {
-        state.error = action.error.message || "Error";
-      })
-
-      .addCase(syncUpdateCart.rejected, (state, action) => {
-        state.error = action.error.message || "Error";
-      })
-
-      .addCase(syncRemoveCart.rejected, (state, action) => {
-        state.error = action.error.message || "Error";
-      })
-
-      .addCase(syncClearCart.rejected, (state, action) => {
-        state.error = action.error.message || "Error";
-      });
+      .addMatcher(
+        isAnyOf(
+          logout,
+          getMeThunk.rejected,
+          loginThunk.fulfilled,
+          registerThunk.fulfilled,
+        ),
+        () => initialState,
+      )
+      .addMatcher(
+        isAnyOf(fetchCart.pending, changeCart.pending),
+        (state, { meta }) => {
+          state.loading = true;
+          state.error = null;
+          state.requestId = meta.requestId;
+        },
+      )
+      .addMatcher(
+        isAnyOf(fetchCart.fulfilled, changeCart.fulfilled),
+        (state, { meta, payload }) => {
+          if (state.requestId !== meta.requestId) return;
+          state.loading = false;
+          state.items = payload;
+          state.requestId = undefined;
+        },
+      )
+      .addMatcher(
+        isAnyOf(fetchCart.rejected, changeCart.rejected),
+        (state, { meta, payload }) => {
+          if (state.requestId !== meta.requestId) return;
+          state.loading = false;
+          state.error = typeof payload === "string" ? payload : "cart";
+          state.requestId = undefined;
+        },
+      );
   },
 });
-
-export const {
-  addToCart,
-  addGuestToCart,
-  removeFromCart,
-  removeGuestFromCart,
-  increaseQuantity,
-  increaseGuestQuantity,
-  decreaseQuantity,
-  decreaseGuestQuantity,
-  clearCart,
-  clearGuestCart,
-  restoreGuestCart,
-} = cartSlice.actions;
-
-export default cartSlice.reducer;
+export const { clearCart, restoreGuestCart, dismissCartError } = slice.actions;
+export default slice.reducer;

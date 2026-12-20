@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import api from "@/api";
 import type { CartItem } from "@/types/cart";
 
@@ -19,7 +20,9 @@ export type RemoveCartPayload = {
 };
 
 export const getCart = async () => {
-  const response = await api.get<CartItem[]>("/cart");
+  const response = await api.get<CartItem[]>("/cart", {
+    params: { lang: i18n.language },
+  });
   return response.data;
 };
 
