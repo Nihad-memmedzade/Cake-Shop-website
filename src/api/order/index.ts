@@ -1,34 +1,24 @@
 import api from "@/api";
 import i18n from "@/i18n";
-import type { CreateOrderPayload, Order } from "@/types/order";
+import type { BillingDetails, CreateOrderPayload, Order } from "@/types/order";
 
 const createOrderNumber = (id: number) => String(id).padStart(6, "0");
 const getOrderLanguage = () => i18n.language?.split("-")[0] || "en";
 
-type ApiOrder = Omit<Order, "orderNumber" | "billingDetails"> & {
-  firstName: string;
-  lastName: string;
-  country: string;
-  city: string;
-  streetAddress: string;
-  postcode: string;
-  phone: string;
-  email: string;
-};
-
+type ApiOrder = Omit<Order, "orderNumber" | "billingDetails"> & BillingDetails;
 const mapOrder = (order: ApiOrder): Order => ({
   ...order,
   orderNumber: createOrderNumber(order.id),
   billingDetails: {
     firstName: order.firstName,
     lastName: order.lastName,
-    companyName: "",
+    companyName: order.companyName ?? "",
     country: order.country,
     streetAddress: order.streetAddress,
-    apartment: "",
+    apartment: order.apartment ?? "",
     city: order.city,
     postcode: order.postcode,
-    province: "",
+    province: order.province ?? "",
     phone: order.phone,
     email: order.email,
   },
@@ -50,8 +40,12 @@ export const getOrderById = async (id: number) => {
   return mapOrder(response.data);
 };
 
-export const createOrderRequest = async (payload: CreateOrderPayload) => {
+export const createOrderRequest = async (
+  payload: CreateOrderPayload,
+  requestKey: string,
+) => {
   const response = await api.post<ApiOrder>("/orders", payload, {
+    headers: { "Idempotency-Key": requestKey },
     params: { lang: getOrderLanguage() },
   });
 

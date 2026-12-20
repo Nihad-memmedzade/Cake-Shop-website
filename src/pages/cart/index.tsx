@@ -1,48 +1,24 @@
-import { useMemo, useState } from "react";
+import { cartTotals } from "@/features/cart/model";
+
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import CheckoutSteps from "@/assets/components/checkoutSteps/checkoutSteps";
-import Layout from "@/assets/components/layout";
+import CheckoutSteps from "@/components/checkoutSteps/checkoutSteps";
+import Layout from "@/components/layout";
 import { getLocalizedPath } from "@/helpers/languagePath";
-import {
-  decreaseQuantity,
-  increaseQuantity,
-  removeFromCart,
-} from "@/store/cartSlice";
-import { useAppDispatch, useAppSelector, type RootState } from "@/store/store";
+import { useCartItemActions } from "@/hooks/useCartItemActions";
+import { useAppSelector, type RootState } from "@/store/store";
 
 import styles from "./cart.module.scss";
-
-type ShippingMethod = "free" | "flat" | "pickup";
-
-const shippingPrices: Record<ShippingMethod, number> = {
-  free: 0,
-  flat: 8,
-  pickup: 0,
-};
 
 export default function Cart() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("free");
+  const { busy, removeItem, increaseItem, decreaseItem } = useCartItemActions();
 
   const cartItems = useAppSelector((state: RootState) => state.cart.items);
 
-  const subtotal = useMemo(() => {
-    return cartItems.reduce((total, item) => {
-      const price =
-        item.discountedPrice > 0 ? item.discountedPrice : item.price;
-      return total + price * item.quantity;
-    }, 0);
-  }, [cartItems]);
-
-  const shipping = shippingPrices[shippingMethod];
-  const vat = Math.round(subtotal * 0.02);
-  const total = subtotal + shipping + vat;
-
+  const { subtotal, vat, total } = cartTotals(cartItems);
   const handleOpenProduct = (productId: number) => {
     navigate(getLocalizedPath(`/products/${productId}`));
   };
@@ -91,7 +67,7 @@ export default function Cart() {
 
                   return (
                     <article
-                      key={item.id}
+                      key={`${item.id}:${item.selectedSize ?? "default"}`}
                       className={styles.cartItem}
                       onClick={() => handleOpenProduct(item.id)}
                     >
@@ -106,17 +82,19 @@ export default function Cart() {
                           <p>
                             {t("pages.cart.flavor")}: {item.flavor}
                           </p>
+                          {item.selectedSize && <p>{item.selectedSize}</p>}
                         </div>
                       </div>
 
-                      <p className={styles.price}>${price}</p>
+                      <p className={styles.price}>${price.toFixed(2)}</p>
 
                       <div className={styles.quantity}>
                         <button
+                          disabled={busy}
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation();
-                            dispatch(decreaseQuantity(item));
+                            decreaseItem(item);
                           }}
                         >
                           -
@@ -125,24 +103,28 @@ export default function Cart() {
                         <span>{item.quantity}</span>
 
                         <button
+                          disabled={busy}
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation();
-                            dispatch(increaseQuantity(item));
+                            increaseItem(item);
                           }}
                         >
                           +
                         </button>
                       </div>
 
-                      <p className={styles.subtotal}>${itemSubtotal}</p>
+                      <p className={styles.subtotal}>
+                        ${itemSubtotal.toFixed(2)}
+                      </p>
 
                       <button
+                        disabled={busy}
                         type="button"
                         className={styles.removeBtn}
                         onClick={(event) => {
                           event.stopPropagation();
-                          dispatch(removeFromCart(item));
+                          removeItem(item);
                         }}
                       >
                         x
@@ -158,48 +140,22 @@ export default function Cart() {
 
               <div className={styles.totalLine}>
                 <span>{t("pages.cart.subtotal")}</span>
-                <strong>${subtotal}</strong>
+                <strong>${subtotal.toFixed(2)}</strong>
               </div>
 
               <div className={styles.shippingBlock}>
                 <span>{t("pages.cart.shipping.title")}</span>
-
-                <label>
-                  <input
-                    type="radio"
-                    checked={shippingMethod === "free"}
-                    onChange={() => setShippingMethod("free")}
-                  />
-                  {t("pages.cart.shipping.free")}
-                </label>
-
-                <label>
-                  <input
-                    type="radio"
-                    checked={shippingMethod === "flat"}
-                    onChange={() => setShippingMethod("flat")}
-                  />
-                  {t("pages.cart.shipping.flat")}
-                </label>
-
-                <label>
-                  <input
-                    type="radio"
-                    checked={shippingMethod === "pickup"}
-                    onChange={() => setShippingMethod("pickup")}
-                  />
-                  {t("pages.cart.shipping.pickup")}
-                </label>
+                <p>{t("pages.cart.shipping.free")}</p>
               </div>
 
               <div className={styles.totalLine}>
                 <span>{t("pages.cart.vat")}</span>
-                <strong>${vat}</strong>
+                <strong>${vat.toFixed(2)}</strong>
               </div>
 
               <div className={`${styles.totalLine} ${styles.grandTotal}`}>
                 <span>{t("pages.cart.total")}</span>
-                <strong>${total}</strong>
+                <strong>${total.toFixed(2)}</strong>
               </div>
 
               <button

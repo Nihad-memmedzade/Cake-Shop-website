@@ -2,19 +2,13 @@ import { useTranslation } from "react-i18next";
 
 import styles from "./billingForm.module.scss";
 
-export type BillingFormValues = {
-  firstName: string;
-  lastName: string;
-  companyName: string;
-  country: string;
-  streetAddress: string;
-  apartment: string;
-  city: string;
-  postcode: string;
-  province: string;
-  phone: string;
-  email: string;
-};
+import {
+  getIsBillingFormValid,
+  validBillingField,
+  type BillingFormValues,
+} from "./validation";
+
+const getOnlyNumbers = (value: string) => value.replace(/\D/g, "");
 
 type BillingFormProps = {
   values: BillingFormValues;
@@ -25,27 +19,6 @@ type BillingFormProps = {
   ) => void;
 };
 
-const getOnlyNumbers = (value: string) => {
-  return value.replace(/\D/g, "");
-};
-
-const isValidEmail = (value: string) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-};
-
-export const getIsBillingFormValid = (values: BillingFormValues) => {
-  return (
-    values.firstName.trim().length >= 2 &&
-    values.lastName.trim().length >= 2 &&
-    values.country.trim().length >= 2 &&
-    values.streetAddress.trim().length >= 3 &&
-    values.city.trim().length >= 2 &&
-    values.postcode.trim().length >= 2 &&
-    values.phone.trim().length >= 5 &&
-    isValidEmail(values.email)
-  );
-};
-
 export default function BillingForm({
   values,
   showErrors,
@@ -54,21 +27,9 @@ export default function BillingForm({
   const { t } = useTranslation();
 
   const getInputClassName = (field: keyof BillingFormValues) => {
-    const value = values[field].trim();
-
-    if (!showErrors) {
-      return "";
-    }
-
-    if (!value) {
-      return styles.inputError;
-    }
-
-    if (field === "email" && !isValidEmail(value)) {
-      return styles.inputError;
-    }
-
-    return "";
+    return showErrors && !validBillingField(field, values[field])
+      ? styles.inputError
+      : "";
   };
 
   return (
@@ -98,6 +59,7 @@ export default function BillingForm({
           type="text"
           placeholder={t("pages.checkout.billing.company")}
           value={values.companyName}
+          className={getInputClassName("companyName")}
           onChange={(event) => onChange("companyName", event.target.value)}
         />
 
@@ -132,6 +94,7 @@ export default function BillingForm({
           type="text"
           placeholder={t("pages.checkout.billing.apartment")}
           value={values.apartment}
+          className={getInputClassName("apartment")}
           onChange={(event) => onChange("apartment", event.target.value)}
         />
 

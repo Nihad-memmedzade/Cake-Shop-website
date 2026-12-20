@@ -14,7 +14,16 @@ export type BillingDetails = {
   email: string;
 };
 
-export type OrderStatus = "pending" | "confirmed" | "cancelled";
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "cancelled"
+  | "completed"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "paid"
+  | "refunded";
 
 export type OrderItem = {
   id: number;
@@ -32,7 +41,7 @@ export type Order = {
   orderNumber: string;
   items: OrderItem[];
   billingDetails: BillingDetails;
-  paymentMethod: PaymentMethod;
+  paymentMethod: PaymentMethod | "cash_on_delivery";
   subtotal: number;
   shipping: number;
   vat: number;
