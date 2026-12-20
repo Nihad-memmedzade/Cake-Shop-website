@@ -1,85 +1,61 @@
-import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import React, { Suspense, useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 
-import "./App.css";
-
-import i18n from "@/i18n";
+import { supportedLngs } from "@/i18n";
 import publicRoutes from "@/routes";
 import { LanguageMiddleware } from "@/routes/middlewares";
 import { getMeThunk } from "@/store/authSlice";
-import {
-  fetchCart,
-  restoreGuestCart,
-} from "@/store/cartSlice";
-import {
-  fetchWishlist,
-  restoreGuestWishlist,
-} from "@/store/wishlistSlice";
+import { fetchWishlist, restoreGuestWishlist } from "@/store/wishlistSlice";
+import { fetchCart, restoreGuestCart } from "@/store/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
 
-const App = () => {
+export default function App() {
   const dispatch = useAppDispatch();
-  const { i18n: translationInstance } = useTranslation();
+  const accessToken = useAppSelector((state) => state.auth.accessToken);
 
-  const accessToken = useAppSelector(
-    (state) => state.auth.accessToken,
-  );
-
-  const currentLanguage =
-    translationInstance.resolvedLanguage?.split("-")[0] ||
-    translationInstance.language?.split("-")[0] ||
-    "en";
-
-  const supportedLngs = i18n.options.supportedLngs || [
-    i18n.options.fallbackLng,
-  ];
+  const { i18n } = useTranslation();
+  const language =
+    i18n.resolvedLanguage?.split("-")[0] || i18n.language?.split("-")[0] || "en";
 
   useEffect(() => {
-    if (accessToken) {
-      dispatch(getMeThunk());
-    }
+    if (accessToken) void dispatch(getMeThunk());
   }, [accessToken, dispatch]);
 
   useEffect(() => {
     if (accessToken) {
-      dispatch(fetchWishlist());
-      dispatch(fetchCart());
-      return;
+      void dispatch(fetchWishlist());
+      void dispatch(fetchCart());
+    } else {
+      dispatch(restoreGuestWishlist());
+      dispatch(restoreGuestCart());
     }
-
-    dispatch(restoreGuestWishlist());
-    dispatch(restoreGuestCart());
-  }, [accessToken, currentLanguage, dispatch]);
+  }, [accessToken, dispatch, language]);
 
   return (
-    <Routes>
-      {publicRoutes.map((route, index) => (
-        <React.Fragment key={route.path || index}>
-          <Route
-            path={route.path}
-            element={
-              <LanguageMiddleware>
-                {route.component}
-              </LanguageMiddleware>
-            }
-          />
-
-          {supportedLngs.map((lng) => (
+    <Suspense fallback={null}>
+      <Routes>
+        {publicRoutes.map((route, index) => (
+          <React.Fragment key={route.path || index}>
             <Route
-              key={`${route.path}-${lng}`}
-              path={`/${lng}/${route.path.replace("/", "")}`}
+              path={route.path}
               element={
-                <LanguageMiddleware>
-                  {route.component}
-                </LanguageMiddleware>
+                <LanguageMiddleware>{route.component}</LanguageMiddleware>
               }
             />
-          ))}
-        </React.Fragment>
-      ))}
-    </Routes>
-  );
-};
 
-export default App;
+            {supportedLngs.map((lng) => (
+              <Route
+                key={`${route.path}-${lng}`}
+                path={`/${lng}/${route.path.replace("/", "")}`}
+                element={
+                  <LanguageMiddleware>{route.component}</LanguageMiddleware>
+                }
+              />
+            ))}
+          </React.Fragment>
+        ))}
+      </Routes>
+    </Suspense>
+  );
+}

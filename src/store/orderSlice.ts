@@ -1,16 +1,18 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { commerceError } from "@/helpers/apiError";
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+
+import { createOrderRequest, getOrderById, getOrders } from "@/api/order";
 
 import {
-  createOrderRequest,
-  getOrderById,
-  getOrders,
-} from "@/api/order";
-
-import {
-  getStoredJson,
-  removeStoredItem,
-  setStoredJson,
-} from "@/helpers/storage";
+  getMeThunk,
+  loginThunk,
+  logout,
+  registerThunk,
+} from "@/store/authSlice";
 import type { CreateOrderPayload, Order } from "@/types/order";
 
 type OrderState = {
@@ -20,24 +22,9 @@ type OrderState = {
   error: string | null;
 };
 
-const LAST_ORDER_KEY = "lastOrder";
-
-const getSavedLastOrder = (): Order | null => {
-  return getStoredJson<Order | null>(LAST_ORDER_KEY, null);
-};
-
-const saveLastOrder = (order: Order | null) => {
-  if (!order) {
-    removeStoredItem(LAST_ORDER_KEY);
-    return;
-  }
-
-  setStoredJson(LAST_ORDER_KEY, order);
-};
-
 const initialState: OrderState = {
   orders: [],
-  lastOrder: getSavedLastOrder(),
+  lastOrder: null,
   loading: false,
   error: null,
 };
@@ -57,9 +44,15 @@ export const fetchOrderById = createAsyncThunk(
 
 export const createOrderThunk = createAsyncThunk(
   "orders/createOrder",
-  async (payload: CreateOrderPayload) => {
-    const data = await createOrderRequest(payload);
-    return data;
+  async (
+    { requestKey, ...payload }: CreateOrderPayload & { requestKey: string },
+    api,
+  ) => {
+    try {
+      return await createOrderRequest(payload, requestKey);
+    } catch (error) {
+      return api.rejectWithValue(commerceError(error, "checkout"));
+    }
   },
 );
 
@@ -72,13 +65,11 @@ const orderSlice = createSlice({
 
       if (order) {
         state.lastOrder = order;
-        saveLastOrder(order);
       }
     },
 
     clearLastOrder: (state) => {
       state.lastOrder = null;
-      saveLastOrder(null);
     },
   },
   extraReducers: (builder) => {
@@ -94,7 +85,10 @@ const orderSlice = createSlice({
       })
       .addCase(fetchOrders.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Error";
+        state.error =
+          typeof action.payload === "string"
+            ? action.payload
+            : action.error.message || "Error";
       })
 
       .addCase(fetchOrderById.pending, (state) => {
@@ -104,12 +98,14 @@ const orderSlice = createSlice({
       .addCase(fetchOrderById.fulfilled, (state, action) => {
         state.loading = false;
         state.lastOrder = action.payload;
-        saveLastOrder(action.payload);
         state.error = null;
       })
       .addCase(fetchOrderById.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Error";
+        state.error =
+          typeof action.payload === "string"
+            ? action.payload
+            : action.error.message || "Error";
       })
 
       .addCase(createOrderThunk.pending, (state) => {
@@ -120,12 +116,31 @@ const orderSlice = createSlice({
         state.loading = false;
         state.orders.unshift(action.payload);
         state.lastOrder = action.payload;
-        saveLastOrder(action.payload);
         state.error = null;
       })
       .addCase(createOrderThunk.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Error";
+        state.error =
+          typeof action.payload === "string"
+            ? action.payload
+            : action.error.message || "Error";
+      })
+      .addCase(logout, (state) => {
+        state.orders = [];
+        state.lastOrder = null;
+        state.error = null;
+      })
+      .addCase(getMeThunk.rejected, (state) => {
+        state.orders = [];
+        state.lastOrder = null;
+      })
+      .addCase(loginThunk.fulfilled, (state) => {
+        state.orders = [];
+        state.lastOrder = null;
+      })
+      .addCase(registerThunk.fulfilled, (state) => {
+        state.orders = [];
+        state.lastOrder = null;
       });
   },
 });

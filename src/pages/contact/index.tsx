@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import Layout from "@/assets/components/layout";
+import Layout from "@/components/layout";
 
 import FormContact from "./sections/formContact/formContact";
 import Map from "./sections/map/map";
@@ -37,4 +37,3 @@ export default function Contact() {
     </Layout>
   );
 }
-

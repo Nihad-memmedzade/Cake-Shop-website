@@ -1,13 +1,3 @@
-export type ShopFilterParams = {
-  category?: string;
-  flavors?: string[];
-  tags?: string[];
-  sizes?: string[];
-  minPrice?: string;
-  maxPrice?: string;
-  sort?: string;
-};
-
 export type FilterContentProps = {
   selectedCategory: string;
   selectedFlavors: string[];
@@ -19,6 +9,5 @@ export type FilterContentProps = {
   onFlavorChange: (flavor: string) => void;
   onTagChange: (tag: string) => void;
   onSizeChange: (size: string) => void;
-  onMinPriceChange: (value: string) => void;
-  onMaxPriceChange: (value: string) => void;
+  onPriceChange: (min: string, max: string) => void;
 };

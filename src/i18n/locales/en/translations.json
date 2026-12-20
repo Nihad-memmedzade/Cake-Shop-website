@@ -95,6 +95,15 @@
       "freeShipping": "Free shipping",
       "vat": "VAT",
       "total": "Total"
+    },
+    "validation": {
+      "searchLength": "Enter 2 to 300 characters.",
+      "catalogFailed": "Unable to load products. Please try again.",
+      "stock": "Not enough stock for this quantity.",
+      "size": "Please choose an available size.",
+      "cart": "Unable to update your cart. Try again.",
+      "checkout": "Please check your cart and try again.",
+      "loadingOrders": "Loading orders…"
     }
   },
   "pages": {
@@ -192,6 +201,11 @@
           "priceHigh": "Price: High to Low",
           "ratingHigh": "Rating: High to Low",
           "bestSeller": "Best Seller"
+        },
+        "searchModes": {
+          "label": "Search method",
+          "hybrid": "Hybrid",
+          "semantic": "AI Semantic"
         }
       },
       "empty": {
@@ -325,10 +339,10 @@
         "name": "Name *",
         "email": "Email address *",
         "message": "Your message",
-        "submit": "Submit",
+        "submit": "Check form",
         "requiredError": "Please fill in all required fields.",
         "emailError": "Please enter a valid email address.",
-        "success": "Your message has been sent successfully."
+        "success": "This demo does not send messages. Please use the email address shown on this page."
       }
     },
     "account": {
@@ -376,7 +390,14 @@
         "status": {
           "pending": "Pending",
           "confirmed": "Confirmed",
-          "cancelled": "Cancelled"
+          "cancelled": "Cancelled",
+          "completed": "Completed",
+          "delivered": "Delivered",
+          "processing": "Processing",
+          "shipped": "Shipped",
+          "paid": "Paid",
+          "refunded": "Refunded",
+          "unknown": "Unknown"
         }
       },
       "wishlist": {
@@ -438,12 +459,12 @@
       },
       "lostPassword": {
         "title": "LOST PASSWORD",
-        "subtitle": "Enter your email address and we will send you reset instructions.",
+        "subtitle": "Check the format of your email address. Email delivery is disabled in this demo.",
         "email": "Email address *",
-        "submit": "SEND RESET LINK",
+        "submit": "CHECK EMAIL",
         "rememberPassword": "Remember your password?",
         "login": "Log in",
-        "success": "Password reset instructions were sent to {{email}}.",
+        "success": "The format of {{email}} is valid. No reset email was sent.",
         "errors": {
           "required": "Please enter your email address.",
           "email": "Please enter a valid email address."
@@ -519,7 +540,7 @@
       "emptyTitle": "No order found",
       "emptyDescription": "Please complete checkout before opening confirmation.",
       "backCart": "Back to cart",
-      "successTitle": "Your order is completed!",
+      "successTitle": "Your order has been placed successfully!",
       "successText": "Thank you. Your order has been received.",
       "orderNumber": "Order Number",
       "date": "Date",
@@ -527,7 +548,8 @@
       "cash": "Cash on delivery",
       "bank": "Bank transfer",
       "details": "Order details",
-      "emptyItems": "No order items found."
+      "emptyItems": "No order items found.",
+      "loading": "Loading order details..."
     },
     "error": {
       "kicker": "Cake House",

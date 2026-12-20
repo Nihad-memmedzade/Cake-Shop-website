@@ -1,20 +1,23 @@
-import { useMemo, useState } from "react";
+import { cartTotals } from "@/features/cart/model";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import CheckoutSteps from "@/assets/components/checkoutSteps/checkoutSteps";
-import Layout from "@/assets/components/layout";
+import CheckoutSteps from "@/components/checkoutSteps/checkoutSteps";
+import Layout from "@/components/layout";
 import { getLocalizedPath } from "@/helpers/languagePath";
 import { clearCart } from "@/store/cartSlice";
 import { createOrderThunk } from "@/store/orderSlice";
 import { useAppDispatch, useAppSelector, type RootState } from "@/store/store";
 
-import BillingForm, {
+import BillingForm from "./sections/billingForm";
+import {
   getIsBillingFormValid,
   type BillingFormValues,
-} from "./sections/billingForm";
+} from "./sections/billingForm/validation";
 import OrderSummary from "./sections/orderSummary";
-import PaymentMethods, { type PaymentMethod } from "./sections/paymentMethods";
+import type { PaymentMethod } from "@/types/order";
+import PaymentMethods from "./sections/paymentMethods";
 
 import styles from "./checkout.module.scss";
 
@@ -44,26 +47,21 @@ export default function Checkout() {
 
   const items = useAppSelector((state: RootState) => state.cart.items);
   const user = useAppSelector((state: RootState) => state.auth.user);
-  const orderLoading = useAppSelector((state: RootState) => state.orders.loading);
+  const orderLoading = useAppSelector(
+    (state: RootState) => state.orders.loading,
+  );
   const orderError = useAppSelector((state: RootState) => state.orders.error);
 
-  const subtotal = useMemo(() => {
-    return items.reduce((sum, item) => {
-      const price =
-        item.discountedPrice > 0 ? item.discountedPrice : item.price;
-      return sum + price * item.quantity;
-    }, 0);
-  }, [items]);
-
-  const shipping = 0;
-  const vat = Math.round(subtotal * 0.02);
-  const total = subtotal + shipping + vat;
+  const { shipping, vat, total } = cartTotals(items);
+  const busy = useAppSelector((state) => state.cart.loading);
+  const requestKey = useRef<{ items: string; key: string } | null>(null);
   const isBillingFormValid = getIsBillingFormValid(billingValues);
 
   const handleBillingChange = <K extends keyof BillingFormValues>(
     key: K,
     value: BillingFormValues[K],
   ) => {
+    requestKey.current = null;
     setBillingValues((prev) => ({
       ...prev,
       [key]: value,
@@ -93,26 +91,28 @@ export default function Checkout() {
       return;
     }
 
+    const snapshot = JSON.stringify(orderItems);
+    if (requestKey.current?.items !== snapshot) {
+      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("");
+      requestKey.current = { items: snapshot, key };
+    }
     const result = await dispatch(
       createOrderThunk({
+        requestKey: requestKey.current.key,
         paymentMethod,
-        billingDetails: {
-          firstName: billingValues.firstName.trim(),
-          lastName: billingValues.lastName.trim(),
-          country: billingValues.country.trim(),
-          streetAddress: billingValues.streetAddress.trim(),
-          city: billingValues.city.trim(),
-          postcode: billingValues.postcode.trim(),
-          phone: billingValues.phone.trim(),
-          email: billingValues.email.trim(),
-        },
+        billingDetails: billingValues,
         items: orderItems,
       }),
     );
 
     if (createOrderThunk.fulfilled.match(result)) {
+      requestKey.current = null;
       dispatch(clearCart());
-      navigate(getLocalizedPath("/confirmation"));
+      navigate(
+        `${getLocalizedPath("/confirmation")}?orderId=${result.payload.id}`,
+      );
     }
   };
 
@@ -137,13 +137,19 @@ export default function Checkout() {
           <aside>
             <OrderSummary shipping={shipping} vat={vat} total={total} />
 
-            <PaymentMethods value={paymentMethod} onChange={setPaymentMethod} />
+            <PaymentMethods
+              value={paymentMethod}
+              onChange={(method) => {
+                requestKey.current = null;
+                setPaymentMethod(method);
+              }}
+            />
 
             <button
               type="button"
               className={styles.placeOrderBtn}
               onClick={handlePlaceOrder}
-              disabled={!items.length || orderLoading}
+              disabled={!items.length || orderLoading || busy}
             >
               {orderLoading
                 ? t("pages.checkout.placingOrder")
@@ -156,7 +162,13 @@ export default function Checkout() {
               </p>
             )}
 
-            {orderError && <p className={styles.authNotice}>{orderError}</p>}
+            {orderError && (
+              <p className={styles.authNotice}>
+                {t("common.validation." + orderError, {
+                  defaultValue: orderError,
+                })}
+              </p>
+            )}
           </aside>
         </section>
       </main>

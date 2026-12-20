@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import AccountLayout from "@/assets/components/accountLayout";
-import ProductCard from "@/assets/components/productCard/productCard";
+import AccountLayout from "@/components/accountLayout";
+import ProductCard from "@/components/productCard/productCard";
 import { getLocalizedPath } from "@/helpers/languagePath";
 import { useAppSelector } from "@/store/store";
 

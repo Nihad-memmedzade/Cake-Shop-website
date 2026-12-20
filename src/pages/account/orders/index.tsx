@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import AccountLayout from "@/assets/components/accountLayout";
+import AccountLayout from "@/components/accountLayout";
 import { getLocalizedPath } from "@/helpers/languagePath";
 import { fetchOrders, selectOrder } from "@/store/orderSlice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
@@ -18,11 +18,11 @@ export default function Orders() {
 
   useEffect(() => {
     dispatch(fetchOrders());
-  }, [dispatch]);
+  }, [dispatch, i18n.language]);
 
   const handleViewOrder = (orderId: number) => {
     dispatch(selectOrder(orderId));
-    navigate(getLocalizedPath("/confirmation"));
+    navigate(`${getLocalizedPath("/confirmation")}?orderId=${orderId}`);
   };
 
   return (
@@ -38,7 +38,7 @@ export default function Orders() {
         </span>
       </div>
 
-      {loading && <p>Loading orders...</p>}
+      {loading && <p>{t("common.validation.loadingOrders")}</p>}
       {error && <p>{error}</p>}
 
       {!loading && orders.length > 0 ? (
@@ -63,7 +63,16 @@ export default function Orders() {
                   ? t("pages.account.orders.item")
                   : t("pages.account.orders.items");
 
-              const statusKey = `pages.account.orders.status.${order.status}`;
+              const normalizedStatus = String(order.status ?? "")
+                .trim()
+                .toLowerCase();
+              const statusKey = `pages.account.orders.status.${normalizedStatus}`;
+              const statusLabel = t(statusKey, {
+                defaultValue: normalizedStatus
+                  ? normalizedStatus.charAt(0).toUpperCase() +
+                    normalizedStatus.slice(1)
+                  : t("pages.account.orders.status.unknown"),
+              });
 
               const date = new Intl.DateTimeFormat(i18n.language, {
                 day: "2-digit",
@@ -83,7 +92,7 @@ export default function Orders() {
 
                   <span>{date}</span>
 
-                  <span className={styles.status}>{t(statusKey)}</span>
+                  <span className={styles.status}>{statusLabel}</span>
 
                   <span>
                     {t("pages.account.orders.totalText", {

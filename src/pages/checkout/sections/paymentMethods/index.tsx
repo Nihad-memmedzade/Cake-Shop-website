@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import styles from "./paymentMethods.module.scss";
 
-export type PaymentMethod = "cash" | "bank";
+import type { PaymentMethod } from "@/types/order";
 
 type PaymentMethodsProps = {
   value: PaymentMethod;

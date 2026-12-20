@@ -95,6 +95,15 @@
       "freeShipping": "Pulsuz çatdırılma",
       "vat": "ƏDV",
       "total": "Ümumi"
+    },
+    "validation": {
+      "searchLength": "2–300 simvol daxil edin.",
+      "catalogFailed": "Məhsullar yüklənmədi. Yenidən cəhd edin.",
+      "stock": "Stokda kifayət qədər məhsul yoxdur.",
+      "size": "Mövcud ölçülərdən birini seçin.",
+      "cart": "Səbət yenilənmədi. Yenidən cəhd edin.",
+      "checkout": "Səbəti yoxlayıb yenidən cəhd edin.",
+      "loadingOrders": "Sifarişlər yüklənir…"
     }
   },
   "pages": {
@@ -192,6 +201,11 @@
           "priceHigh": "Qiymət: bahadan ucuza",
           "ratingHigh": "Reytinq: yüksəkdən aşağı",
           "bestSeller": "Ən çox satılan"
+        },
+        "searchModes": {
+          "label": "Axtarış üsulu",
+          "hybrid": "Hibrid",
+          "semantic": "AI Semantik"
         }
       },
       "empty": {
@@ -250,61 +264,61 @@
           }
         }
       },
-         "detail": {
-      "loader": {
-        "title": "Məhsul hazırlanır",
-        "text": "Təzə tort məlumatları yüklənir."
-      },
-      "details": {
-        "home": "Ana səhifə",
-        "shop": "Mağaza",
-        "rating": "{{rating}} reytinq",
-        "size": "Ölçü",
-        "decreaseQuantity": "Sayı azalt",
-        "increaseQuantity": "Sayı artır",
-        "addToCart": "Səbətə əlavə et",
-        "addToWishlist": "Sevimlilərə əlavə et",
-        "removeFromWishlist": "Sevimlilərdən sil",
-        "brand": "Brend:",
-        "flavor": "Dad:",
-        "selectedSize": "Seçilmiş ölçü:"
-      },
-      "slider": {
-        "noImage": "Şəkil mövcud deyil",
-        "thumbnailAlt": "{{title}} kiçik şəkil {{number}}",
-        "imageAlt": "{{title}} {{number}}"
-      },
-      "reviews": {
-        "tab": "Rəylər ({{count}})",
-        "kicker": "Müştəri qeydləri",
-        "title": "Rəylər",
-        "loading": "Rəylər yüklənir...",
-        "empty": "Hələ rəy yoxdur. Bu torta ilk rəyi sən yaz.",
-        "share": "Fikrini paylaş",
-        "reviewTitle": "{{title}} üçün rəy yaz",
-        "emailNotice": "Email ünvanınız paylaşılmayacaq.",
-        "ratingRequired": "Zəhmət olmasa reytinq seçin.",
-        "nameError": "Ad ən az 2 simvol olmalıdır.",
-        "textError": "Rəy ən az 5 simvol olmalıdır.",
-        "success": "Rəyiniz uğurla göndərildi.",
-        "yourRating": "Reytinqiniz",
-        "rateStar": "{{star}} ulduz ver",
-        "reviewPlaceholder": "Rəyiniz",
-        "namePlaceholder": "Ad *",
-        "emailPlaceholder": "Email ünvanı *",
-        "submitting": "Göndərilir...",
-        "submit": "Rəy göndər"
-      },
-      "related": {
-        "loadingTitle": "Oxşar tortlar yüklənir",
-        "loadingText": "Sənin üçün oxşar tortlar tapılır.",
-        "kicker": "Bunları da bəyənə bilərsən",
-        "title": "Oxşar məhsullar",
-        "subtitle": "Oxşar dadlara və detallara malik seçilmiş tortlar.",
-        "previous": "Əvvəlki oxşar məhsullar",
-        "next": "Növbəti oxşar məhsullar"
+      "detail": {
+        "loader": {
+          "title": "Məhsul hazırlanır",
+          "text": "Təzə tort məlumatları yüklənir."
+        },
+        "details": {
+          "home": "Ana səhifə",
+          "shop": "Mağaza",
+          "rating": "{{rating}} reytinq",
+          "size": "Ölçü",
+          "decreaseQuantity": "Sayı azalt",
+          "increaseQuantity": "Sayı artır",
+          "addToCart": "Səbətə əlavə et",
+          "addToWishlist": "Sevimlilərə əlavə et",
+          "removeFromWishlist": "Sevimlilərdən sil",
+          "brand": "Brend:",
+          "flavor": "Dad:",
+          "selectedSize": "Seçilmiş ölçü:"
+        },
+        "slider": {
+          "noImage": "Şəkil mövcud deyil",
+          "thumbnailAlt": "{{title}} kiçik şəkil {{number}}",
+          "imageAlt": "{{title}} {{number}}"
+        },
+        "reviews": {
+          "tab": "Rəylər ({{count}})",
+          "kicker": "Müştəri qeydləri",
+          "title": "Rəylər",
+          "loading": "Rəylər yüklənir...",
+          "empty": "Hələ rəy yoxdur. Bu torta ilk rəyi sən yaz.",
+          "share": "Fikrini paylaş",
+          "reviewTitle": "{{title}} üçün rəy yaz",
+          "emailNotice": "Email ünvanınız paylaşılmayacaq.",
+          "ratingRequired": "Zəhmət olmasa reytinq seçin.",
+          "nameError": "Ad ən az 2 simvol olmalıdır.",
+          "textError": "Rəy ən az 5 simvol olmalıdır.",
+          "success": "Rəyiniz uğurla göndərildi.",
+          "yourRating": "Reytinqiniz",
+          "rateStar": "{{star}} ulduz ver",
+          "reviewPlaceholder": "Rəyiniz",
+          "namePlaceholder": "Ad *",
+          "emailPlaceholder": "Email ünvanı *",
+          "submitting": "Göndərilir...",
+          "submit": "Rəy göndər"
+        },
+        "related": {
+          "loadingTitle": "Oxşar tortlar yüklənir",
+          "loadingText": "Sənin üçün oxşar tortlar tapılır.",
+          "kicker": "Bunları da bəyənə bilərsən",
+          "title": "Oxşar məhsullar",
+          "subtitle": "Oxşar dadlara və detallara malik seçilmiş tortlar.",
+          "previous": "Əvvəlki oxşar məhsullar",
+          "next": "Növbəti oxşar məhsullar"
+        }
       }
-    }
     },
     "contact": {
       "hero": {
@@ -325,10 +339,10 @@
         "name": "Ad *",
         "email": "Email ünvanı *",
         "message": "Mesajınız",
-        "submit": "Göndər",
+        "submit": "Formanı yoxla",
         "requiredError": "Zəhmət olmasa bütün vacib xanaları doldurun.",
         "emailError": "Zəhmət olmasa düzgün email ünvanı daxil edin.",
-        "success": "Mesajınız uğurla göndərildi."
+        "success": "Demo rejimində mesaj göndərilmir. Əlaqə üçün göstərilən e-poçt ünvanından istifadə edin."
       }
     },
     "account": {
@@ -376,7 +390,14 @@
         "status": {
           "pending": "Gözləmədə",
           "confirmed": "Təsdiqlənib",
-          "cancelled": "Ləğv edilib"
+          "cancelled": "Ləğv edilib",
+          "completed": "Tamamlanıb",
+          "delivered": "Çatdırılıb",
+          "processing": "Hazırlanır",
+          "shipped": "Göndərilib",
+          "paid": "Ödənilib",
+          "refunded": "Geri ödənilib",
+          "unknown": "Naməlum"
         }
       },
       "wishlist": {
@@ -438,12 +459,12 @@
       },
       "lostPassword": {
         "title": "ŞİFRƏNİ UNUTDUM",
-        "subtitle": "E-poçt ünvanınızı daxil edin, şifrə bərpası üçün məlumat göndərək.",
+        "subtitle": "E-poçt ünvanının formatını yoxlaya bilərsiniz. Demo rejimində bərpa məktubu göndərilmir.",
         "email": "E-poçt ünvanı *",
-        "submit": "BƏRPA LİNKİNİ GÖNDƏR",
+        "submit": "ÜNVANI YOXLA",
         "rememberPassword": "Şifrənizi xatırladınız?",
         "login": "Daxil ol",
-        "success": "Şifrə bərpası üçün məlumat {{email}} ünvanına göndərildi.",
+        "success": "{{email}} ünvanının formatı düzgündür. Bərpa məktubu göndərilmədi.",
         "errors": {
           "required": "Zəhmət olmasa e-poçt ünvanınızı daxil edin.",
           "email": "Zəhmət olmasa düzgün e-poçt ünvanı daxil edin."
@@ -519,7 +540,7 @@
       "emptyTitle": "Sifariş tapılmadı",
       "emptyDescription": "Təsdiq səhifəsini açmazdan əvvəl checkout-u tamamlayın.",
       "backCart": "Səbətə qayıt",
-      "successTitle": "Sifarişiniz tamamlandı!",
+      "successTitle": "Sifarişiniz uğurla qəbul edildi!",
       "successText": "Təşəkkür edirik. Sifarişiniz qəbul edildi.",
       "orderNumber": "Sifariş nömrəsi",
       "date": "Tarix",
@@ -527,7 +548,8 @@
       "cash": "Çatdırılmada ödəniş",
       "bank": "Bank köçürməsi",
       "details": "Sifariş detalları",
-      "emptyItems": "Sifariş məhsulu tapılmadı."
+      "emptyItems": "Sifariş məhsulu tapılmadı.",
+      "loading": "Sifariş məlumatları yüklənir..."
     },
     "error": {
       "kicker": "Cake House",

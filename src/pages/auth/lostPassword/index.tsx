@@ -1,14 +1,12 @@
+import { isValidEmail } from "@/helpers/validation";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import Layout from "@/assets/components/layout";
+import Layout from "@/components/layout";
 import { getLocalizedPath } from "@/helpers/languagePath";
 
 import style from "./../auth.module.scss";
-
-const isValidEmail = (value: string) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 export default function LostPassword() {
   const { t } = useTranslation();

@@ -31,9 +31,7 @@ export default function OrderDetails({
       </div>
 
       {items.length === 0 ? (
-        <p className={styles.emptyText}>
-          {t("pages.confirmation.emptyItems")}
-        </p>
+        <p className={styles.emptyText}>{t("pages.confirmation.emptyItems")}</p>
       ) : (
         items.map((item) => (
           <div key={item.id} className={styles.productLine}>

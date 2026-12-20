@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { cartTotals } from "@/features/cart/model";
+
 import { useTranslation } from "react-i18next";
 
 import { useAppSelector, type RootState } from "@/store/store";
@@ -19,13 +20,7 @@ export default function OrderSummary({
   const { t } = useTranslation();
   const items = useAppSelector((state: RootState) => state.cart.items);
 
-  const subtotal = useMemo(() => {
-    return items.reduce((sum, item) => {
-      const price = item.discountedPrice > 0 ? item.discountedPrice : item.price;
-      return sum + price * item.quantity;
-    }, 0);
-  }, [items]);
-
+  const { subtotal } = cartTotals(items);
   return (
     <aside className={styles.orderSummary}>
       <h3>{t("pages.checkout.summary.title")}</h3>
@@ -41,11 +36,14 @@ export default function OrderSummary({
             item.discountedPrice > 0 ? item.discountedPrice : item.price;
 
           return (
-            <div key={item.id} className={styles.item}>
+            <div
+              key={`${item.id}:${item.selectedSize ?? "default"}`}
+              className={styles.item}
+            >
               <span>
                 {item.title} x {item.quantity}
               </span>
-              <strong>${price * item.quantity}</strong>
+              <strong>${(price * item.quantity).toFixed(2)}</strong>
             </div>
           );
         })}
@@ -53,7 +51,7 @@ export default function OrderSummary({
 
       <div className={styles.totalLine}>
         <span>{t("common.orderSummary.subtotal")}</span>
-        <strong>${subtotal}</strong>
+        <strong>${subtotal.toFixed(2)}</strong>
       </div>
 
       <div className={styles.totalLine}>
@@ -67,12 +65,12 @@ export default function OrderSummary({
 
       <div className={styles.totalLine}>
         <span>{t("common.orderSummary.vat")}</span>
-        <strong>${vat}</strong>
+        <strong>${vat.toFixed(2)}</strong>
       </div>
 
       <div className={`${styles.totalLine} ${styles.grandTotal}`}>
         <span>{t("common.orderSummary.total")}</span>
-        <strong>${total}</strong>
+        <strong>${total.toFixed(2)}</strong>
       </div>
     </aside>
   );

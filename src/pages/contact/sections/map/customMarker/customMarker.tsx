@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import L from "leaflet";
 import { Marker } from "react-leaflet";
-import MapMarker from "@/assets/images/icons/marker.svg"
+import MapMarker from "@/assets/images/icons/marker.svg";
 
 interface CustomMarkerProps {
   position: L.LatLngExpression;
@@ -12,12 +12,12 @@ const CustomMarker: React.FC<CustomMarkerProps> = ({ position, children }) => {
   const customIcon = useMemo(
     () =>
       L.icon({
-        iconUrl: MapMarker, 
+        iconUrl: MapMarker,
         iconSize: [50, 50],
         iconAnchor: [25, 50],
         popupAnchor: [0, -45],
       }),
-    []
+    [],
   );
 
   return (

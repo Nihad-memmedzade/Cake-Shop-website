@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
-import Layout from "@/assets/components/layout";
+import Layout from "@/components/layout";
 import { getLocalizedPath } from "@/helpers/languagePath";
 import { registerThunk } from "@/store/authSlice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
@@ -124,7 +124,11 @@ export default function Register() {
               </label>
             </div>
 
-            <button type="submit" className={style.submitBtn} disabled={loading}>
+            <button
+              type="submit"
+              className={style.submitBtn}
+              disabled={loading}
+            >
               {loading
                 ? t("pages.auth.register.creating")
                 : t("pages.auth.register.createAccount")}

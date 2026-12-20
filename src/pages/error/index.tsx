@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import Layout from "@/assets/components/layout";
+import Layout from "@/components/layout";
 import { getLocalizedPath } from "@/helpers/languagePath";
 
 import styles from "./error.module.scss";

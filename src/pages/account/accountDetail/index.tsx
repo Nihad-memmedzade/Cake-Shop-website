@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import AccountLayout from "@/assets/components/accountLayout";
-import { useAppDispatch, useAppSelector } from "@/store/store";
+import AccountLayout from "@/components/accountLayout";
+import { useAppDispatch, useAppSelector, type RootState } from "@/store/store";
 import {
   changePasswordThunk,
   clearAuthMessages,
@@ -11,36 +11,45 @@ import {
 
 import styles from "./accountDetail.module.scss";
 
+type AccountFormProps = Pick<
+  RootState["auth"],
+  "user" | "loading" | "error" | "successMessage"
+>;
+
 export default function AccountDetailsContent() {
+  const auth = useAppSelector((state: RootState) => state.auth);
+  return (
+    <AccountDetailsForm
+      key={`${auth.user?.id ?? "guest"}:${auth.user?.fullName ?? ""}:${auth.user?.email ?? ""}`}
+      user={auth.user}
+      loading={auth.loading}
+      error={auth.error}
+      successMessage={auth.successMessage}
+    />
+  );
+}
+
+function AccountDetailsForm({
+  user,
+  loading,
+  error,
+  successMessage,
+}: AccountFormProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-
-  const { user, loading, error, successMessage } = useAppSelector(
-    (state) => state.auth,
+  const [firstName, setFirstName] = useState(
+    user?.fullName.split(" ")[0] ?? "",
   );
-
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [email, setEmail] = useState("");
+  const [lastName, setLastName] = useState(
+    user?.fullName.split(" ").slice(1).join(" ") ?? "",
+  );
+  const displayName = user?.fullName ?? "";
+  const [email, setEmail] = useState(user?.email ?? "");
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [localError, setLocalError] = useState("");
-
-  useEffect(() => {
-    if (!user) return;
-
-    const nameParts = user.fullName.split(" ");
-    const first = nameParts[0] || "";
-    const last = nameParts.slice(1).join(" ");
-
-    setFirstName(first);
-    setLastName(last);
-    setDisplayName(user.fullName);
-    setEmail(user.email);
-  }, [user]);
 
   useEffect(() => {
     return () => {
@@ -61,24 +70,26 @@ export default function AccountDetailsContent() {
       return;
     }
 
-    await dispatch(
-      updateProfileThunk({
-        fullName,
-        email: email.trim(),
-      }),
+    const wantsPasswordChange = Boolean(
+      currentPassword || newPassword || confirmNewPassword,
     );
-
-    if (currentPassword || newPassword || confirmNewPassword) {
-      if (newPassword.length < 6) {
+    if (wantsPasswordChange) {
+      if (!currentPassword || newPassword.length < 6) {
         setLocalError(t("pages.account.details.errors.passwordLength"));
         return;
       }
-
       if (newPassword !== confirmNewPassword) {
         setLocalError(t("pages.account.details.errors.passwordMatch"));
         return;
       }
+    }
 
+    const profileResult = await dispatch(
+      updateProfileThunk({ fullName, email: email.trim() }),
+    );
+    if (!updateProfileThunk.fulfilled.match(profileResult)) return;
+
+    if (wantsPasswordChange) {
       const result = await dispatch(
         changePasswordThunk({
           currentPassword,
@@ -127,7 +138,6 @@ export default function AccountDetailsContent() {
             placeholder={t("pages.account.details.displayName")}
             className={styles.input}
             value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
             disabled
           />
 

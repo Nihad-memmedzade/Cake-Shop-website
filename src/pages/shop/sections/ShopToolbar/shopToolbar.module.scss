@@ -13,8 +13,6 @@
   box-shadow: $shadow-soft;
 }
 
-
-
 .sep {
   opacity: 0.55;
 }
@@ -99,4 +97,33 @@
     flex: 1;
     min-width: 0;
   }
+}
+
+.searchModes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid $border-soft;
+  border-radius: $radius-md;
+  background: $brand-white;
+
+  button {
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    padding: 8px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    color: $text-main;
+  }
+
+  button.searchModeActive {
+    background: $brand-primary;
+    color: $brand-white;
+  }
+}
+
+@media (max-width: 860px) {
+  .mobileControls { flex-wrap: wrap; }
+  .searchModes { width: 100%; justify-content: center; }
 }

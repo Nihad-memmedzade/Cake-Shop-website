@@ -13,7 +13,7 @@ const resources = {
 
 export const languages = [
   { code: "en", name: "English" },
-  { code: "az", name: "Az?rbaycanca" },
+  { code: "az", name: "Azərbaycanca" },
   { code: "pl", name: "Polski" },
 ];
 

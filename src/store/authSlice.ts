@@ -84,9 +84,7 @@ export const getMeThunk = createAsyncThunk("auth/me", async (_, thunkAPI) => {
     removeStoredItem("accessToken");
     removeStoredItem("user");
 
-    return thunkAPI.rejectWithValue(
-      getApiErrorMessage(error, "Unauthorized"),
-    );
+    return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Unauthorized"));
   }
 });
 
@@ -150,7 +148,7 @@ const authSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      // Register
+
       .addCase(registerThunk.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -166,7 +164,6 @@ const authSlice = createSlice({
         state.error = action.payload as string;
       })
 
-      // Login
       .addCase(loginThunk.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -182,7 +179,6 @@ const authSlice = createSlice({
         state.error = action.payload as string;
       })
 
-      // Get current user
       .addCase(getMeThunk.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -199,7 +195,6 @@ const authSlice = createSlice({
         state.error = action.payload as string;
       })
 
-      // Update profile
       .addCase(updateProfileThunk.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -216,7 +211,6 @@ const authSlice = createSlice({
         state.error = action.payload || "Profile update failed";
       })
 
-      // Change password
       .addCase(changePasswordThunk.pending, (state) => {
         state.loading = true;
         state.error = null;

@@ -17,7 +17,10 @@ export default function ShopPagination({
   const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
 
   return (
-    <nav className={style.pagination} aria-label={t("pages.shop.pagination.aria")}>
+    <nav
+      className={style.pagination}
+      aria-label={t("pages.shop.pagination.aria")}
+    >
       <button
         type="button"
         className={style.navBtn}

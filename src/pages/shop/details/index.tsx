@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import Layout from "@/assets/components/layout";
+import Layout from "@/components/layout";
 import { useAppDispatch, useAppSelector, type RootState } from "@/store/store";
 import { clearSelectedProduct, fetchProductById } from "@/store/productSlice";
 import ProductSlider from "./sections/productSlider";
@@ -9,12 +9,14 @@ import ProductDetails from "./sections/productDetails";
 import ProductReviews from "./sections/productReviews";
 import RelatedProducts from "./sections/relatedProducts";
 import style from "./detail.module.scss";
-import PageLoader from "@/assets/components/pageLoader/pageLoader";
+import PageLoader from "@/components/pageLoader/pageLoader";
 import ErrorPage from "@/pages/error";
 
 export default function Details() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const language =
+    i18n.resolvedLanguage?.split("-")[0] || i18n.language?.split("-")[0] || "en";
   const dispatch = useAppDispatch();
   const productId = Number(id);
   const hasValidProductId = Number.isInteger(productId) && productId > 0;
@@ -23,16 +25,11 @@ export default function Details() {
     (state: RootState) => state.products,
   );
 
-  const currentLanguage =
-    i18n.resolvedLanguage?.split("-")[0] ||
-    i18n.language?.split("-")[0] ||
-    "en";
-
   useEffect(() => {
     if (hasValidProductId) {
       dispatch(fetchProductById(productId));
     }
-  }, [dispatch, hasValidProductId, productId, currentLanguage]);
+  }, [dispatch, hasValidProductId, productId, language]);
 
   useEffect(() => {
     return () => {
@@ -73,7 +70,10 @@ export default function Details() {
       <main className={style.detail}>
         <section className={style.productOverview}>
           <ProductSlider product={selectedProductById} />
-          <ProductDetails product={selectedProductById} />
+          <ProductDetails
+            key={`${selectedProductById.id}:${selectedProductById.sizes?.[0]?.label ?? ""}`}
+            product={selectedProductById}
+          />
         </section>
 
         <ProductReviews

@@ -1,3 +1,4 @@
+import { isValidEmail } from "@/helpers/validation";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,10 +14,6 @@ const initialValues: ContactFormValues = {
   name: "",
   email: "",
   message: "",
-};
-
-const isValidEmail = (value: string) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 };
 
 export default function FormContact() {
@@ -57,7 +54,6 @@ export default function FormContact() {
 
     setError("");
     setSuccessMessage(t("pages.contact.form.success"));
-    setValues(initialValues);
   };
 
   return (
@@ -108,4 +104,3 @@ export default function FormContact() {
     </section>
   );
 }
-

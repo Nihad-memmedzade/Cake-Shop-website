@@ -56,7 +56,10 @@ export default function ProductSlider({ product }: ProductSliderProps) {
           {images.map((src, index) => (
             <SwiperSlide key={`${src}-${index}`} className={styles.thumbSlide}>
               <button type="button" className={styles.thumbBox}>
-                <img src={src} alt={`${product.title} thumbnail ${index + 1}`} />
+                <img
+                  src={src}
+                  alt={`${product.title} thumbnail ${index + 1}`}
+                />
               </button>
             </SwiperSlide>
           ))}
@@ -68,7 +71,8 @@ export default function ProductSlider({ product }: ProductSliderProps) {
           spaceBetween={12}
           navigation
           thumbs={{
-            swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null,
+            swiper:
+              thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null,
           }}
           modules={[Navigation, Thumbs]}
           className={`${styles.mainSwiper} productMainSwiper`}
