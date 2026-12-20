@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
-import PageLoader from "@/assets/components/pageLoader/pageLoader";
-import ProductCard from "@/assets/components/productCard/productCard";
+import PageLoader from "@/components/pageLoader/pageLoader";
+import ProductCard from "@/components/productCard/productCard";
 import {
   clearRelatedProducts,
   fetchRelatedProducts,
@@ -24,7 +24,7 @@ type RelatedProductsProps = {
 export default function RelatedProducts({
   currentProductId,
 }: RelatedProductsProps) {
-const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useAppDispatch();
 
   const { relatedProducts, relatedProductsLoading, relatedProductsError } =
@@ -36,7 +36,7 @@ const { t, i18n } = useTranslation();
     return () => {
       dispatch(clearRelatedProducts());
     };
-  }, [dispatch, currentProductId,i18n.language]);
+  }, [dispatch, currentProductId, i18n.language]);
 
   if (relatedProductsLoading) {
     return (
@@ -68,12 +68,8 @@ const { t, i18n } = useTranslation();
   return (
     <section className={styles.relatedProducts}>
       <div className={styles.sectionHead}>
-        <p className={styles.kicker}>
-          {t("pages.shop.detail.related.kicker")}
-        </p>
-        <h2 className={styles.title}>
-          {t("pages.shop.detail.related.title")}
-        </h2>
+        <p className={styles.kicker}>{t("pages.shop.detail.related.kicker")}</p>
+        <h2 className={styles.title}>{t("pages.shop.detail.related.title")}</h2>
         <p className={styles.subtitle}>
           {t("pages.shop.detail.related.subtitle")}
         </p>

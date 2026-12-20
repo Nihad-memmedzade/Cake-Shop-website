@@ -19,11 +19,17 @@ export default function FilterSidebar({
     <aside className={style.sidebar}>
       <div className={style.sidebarTop}>
         <div>
-          <p className={style.sidebarKicker}>{t("pages.shop.filters.kicker")}</p>
+          <p className={style.sidebarKicker}>
+            {t("pages.shop.filters.kicker")}
+          </p>
           <h2 className={style.sideTitle}>{t("pages.shop.filters.title")}</h2>
         </div>
 
-        <button className={style.clearBtn} type="button" onClick={onClearFilters}>
+        <button
+          className={style.clearBtn}
+          type="button"
+          onClick={onClearFilters}
+        >
           {t("pages.shop.filters.reset")}
         </button>
       </div>

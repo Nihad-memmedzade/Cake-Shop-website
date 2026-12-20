@@ -47,17 +47,6 @@ export default function ProductReviews({
     };
   }, [dispatch, productId]);
 
-  useEffect(() => {
-    if (reviewSubmitSuccess) {
-      setName("");
-      setEmail("");
-      setText("");
-      setRating(0);
-      setShowRatingError(false);
-      setFormError("");
-    }
-  }, [reviewSubmitSuccess]);
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -86,7 +75,7 @@ export default function ProductReviews({
     setShowRatingError(false);
     setFormError("");
 
-    dispatch(
+    void dispatch(
       submitProductReview({
         productId,
         payload: {
@@ -96,7 +85,16 @@ export default function ProductReviews({
           text: trimmedText,
         },
       }),
-    );
+    ).then((result) => {
+      if (submitProductReview.fulfilled.match(result)) {
+        setName("");
+        setEmail("");
+        setText("");
+        setRating(0);
+        setShowRatingError(false);
+        setFormError("");
+      }
+    });
   };
 
   return (

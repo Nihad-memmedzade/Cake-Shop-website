@@ -4,14 +4,9 @@ import { getLocalizedPath } from "@/helpers/languagePath";
 import { useMemo, useState } from "react";
 import { Heart, Star } from "lucide-react";
 import type { Product } from "@/types/product";
-import { addGuestToCart, addToCart, syncAddCart } from "@/store/cartSlice";
-import {
-  syncAddWishlist,
-  syncRemoveWishlist,
-  toggleGuestWishlist,
-  toggleWishlist,
-} from "@/store/wishlistSlice";
-import { useAppDispatch, useAppSelector, type RootState } from "@/store/store";
+import { cartLine } from "@/features/cart/model";
+import { useCartItemActions } from "@/hooks/useCartItemActions";
+import { useWishlistItem } from "@/hooks/useWishlistItem";
 import styles from "./productDetails.module.scss";
 
 type ProductDetailProps = {
@@ -21,14 +16,12 @@ type ProductDetailProps = {
 export default function ProductDetails({ product }: ProductDetailProps) {
   const { t } = useTranslation();
 
-  const firstSize = product.sizes?.[0]?.label || "S";
+  const firstSize = product.sizes?.[0]?.label ?? null;
   const [selectedSize, setSelectedSize] = useState(firstSize);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
 
-  const dispatch = useAppDispatch();
-  const accessToken = useAppSelector(
-    (state: RootState) => state.auth.accessToken,
-  );
+  const { isInWishlist, handleWishlist } = useWishlistItem(product);
+  const { addItem, busy } = useCartItemActions();
 
   const location = useLocation();
 
@@ -42,13 +35,6 @@ export default function ProductDetails({ product }: ProductDetailProps) {
     breadcrumbState?.fromLabel || t("pages.shop.detail.details.shop");
   const showSourcePage = fromPath !== "/";
 
-  const wishlistItems = useAppSelector(
-    (state: RootState) => state.wishlist.items,
-  );
-  const isInWishlist = wishlistItems.some(
-    (item: Product) => item.id === product.id,
-  );
-
   const finalPrice =
     product.discountedPrice > 0 ? product.discountedPrice : product.price;
 
@@ -61,49 +47,16 @@ export default function ProductDetails({ product }: ProductDetailProps) {
     );
   }, [product.rating]);
 
-  const increaseQty = () => setSelectedQuantity((prev) => prev + 1);
+  const stock = product.stock ?? product.quantity;
+  const increaseQty = () =>
+    setSelectedQuantity((prev) => Math.min(stock, prev + 1));
 
   const decreaseQty = () => {
     setSelectedQuantity((prev) => Math.max(1, prev - 1));
   };
 
-  const handleAddCart = () => {
-    const cartProduct = {
-      ...product,
-      quantity: selectedQuantity,
-      selectedSize,
-    };
-
-    if (!accessToken) {
-      dispatch(addGuestToCart(cartProduct));
-      return;
-    }
-
-    dispatch(addToCart(cartProduct));
-
-    dispatch(
-      syncAddCart({
-        productId: product.id,
-        quantity: selectedQuantity,
-        size: selectedSize,
-      }),
-    );
-  };
-
-  const handleWishlist = () => {
-    if (!accessToken) {
-      dispatch(toggleGuestWishlist(product));
-      return;
-    }
-
-    dispatch(toggleWishlist(product));
-
-    if (isInWishlist) {
-      dispatch(syncRemoveWishlist(product.id));
-    } else {
-      dispatch(syncAddWishlist(product.id));
-    }
-  };
+  const handleAddCart = () =>
+    addItem(cartLine(product, selectedQuantity, selectedSize));
 
   return (
     <section className={styles.productDetails}>
@@ -192,6 +145,7 @@ export default function ProductDetails({ product }: ProductDetailProps) {
           <button
             type="button"
             onClick={increaseQty}
+            disabled={selectedQuantity >= stock}
             aria-label={t("pages.shop.detail.details.increaseQuantity")}
           >
             +
@@ -202,6 +156,7 @@ export default function ProductDetails({ product }: ProductDetailProps) {
           type="button"
           className={styles.addToCart}
           onClick={handleAddCart}
+          disabled={busy || stock < 1}
         >
           {t("pages.shop.detail.details.addToCart")}
         </button>

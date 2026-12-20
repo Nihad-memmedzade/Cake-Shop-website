@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FilterContentProps } from "@/types/shop";
@@ -49,7 +49,16 @@ const sizeLabelKeys: Record<string, string> = {
   Large: "pages.shop.filters.options.sizes.large",
 };
 
-export default function FilterContent({
+export default function FilterContent(props: FilterContentProps) {
+  return (
+    <FilterContentFields
+      key={`${props.minPrice ?? ""}:${props.maxPrice ?? ""}`}
+      {...props}
+    />
+  );
+}
+
+function FilterContentFields({
   selectedCategory,
   selectedFlavors,
   selectedTags,
@@ -60,21 +69,12 @@ export default function FilterContent({
   onFlavorChange,
   onTagChange,
   onSizeChange,
-  onMinPriceChange,
-  onMaxPriceChange,
+  onPriceChange,
 }: FilterContentProps) {
   const { t } = useTranslation();
 
   const [draftMinPrice, setDraftMinPrice] = useState(minPrice || "0");
   const [draftMaxPrice, setDraftMaxPrice] = useState(maxPrice || "100");
-
-  useEffect(() => {
-    setDraftMinPrice(minPrice || "0");
-  }, [minPrice]);
-
-  useEffect(() => {
-    setDraftMaxPrice(maxPrice || "100");
-  }, [maxPrice]);
 
   const minValue = Number(draftMinPrice || 0);
   const maxValue = Number(draftMaxPrice || 100);
@@ -90,15 +90,12 @@ export default function FilterContent({
   };
 
   const commitPriceChanges = () => {
-    if (draftMinPrice !== (minPrice || "0")) {
-      onMinPriceChange(draftMinPrice);
-    }
-
-    if (draftMaxPrice !== (maxPrice || "100")) {
-      onMaxPriceChange(draftMaxPrice);
-    }
+    if (
+      draftMinPrice !== (minPrice || "0") ||
+      draftMaxPrice !== (maxPrice || "100")
+    )
+      onPriceChange(draftMinPrice, draftMaxPrice);
   };
-
   return (
     <>
       <div className={style.block}>

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import Layout from "@/assets/components/layout";
+import Layout from "@/components/layout";
 import { useAppDispatch, useAppSelector, type RootState } from "@/store/store";
 import { clearSelectedProduct, fetchProductById } from "@/store/productSlice";
 import ProductSlider from "./sections/productSlider";
@@ -9,11 +9,11 @@ import ProductDetails from "./sections/productDetails";
 import ProductReviews from "./sections/productReviews";
 import RelatedProducts from "./sections/relatedProducts";
 import style from "./detail.module.scss";
-import PageLoader from "@/assets/components/pageLoader/pageLoader";
+import PageLoader from "@/components/pageLoader/pageLoader";
 import ErrorPage from "@/pages/error";
 
 export default function Details() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const dispatch = useAppDispatch();
   const productId = Number(id);
@@ -31,7 +31,7 @@ export default function Details() {
     return () => {
       dispatch(clearSelectedProduct());
     };
-  }, [dispatch, hasValidProductId, productId]);
+  }, [dispatch, hasValidProductId, productId, i18n.language]);
 
   if (!hasValidProductId) {
     return <ErrorPage variant="productNotFound" />;
@@ -50,8 +50,7 @@ export default function Details() {
   if (error) {
     const normalizedError = error.toLowerCase();
     const isNotFoundError =
-      normalizedError.includes("404") ||
-      normalizedError.includes("not found");
+      normalizedError.includes("404") || normalizedError.includes("not found");
 
     return (
       <ErrorPage variant={isNotFoundError ? "productNotFound" : "server"} />
@@ -67,7 +66,10 @@ export default function Details() {
       <main className={style.detail}>
         <section className={style.productOverview}>
           <ProductSlider product={selectedProductById} />
-          <ProductDetails product={selectedProductById} />
+          <ProductDetails
+            key={selectedProductById.id}
+            product={selectedProductById}
+          />
         </section>
 
         <ProductReviews

@@ -2,13 +2,11 @@ import {
   createProductReview,
   getRelatedProducts,
   getBestSellerProducts,
-  getFilteredProducts,
   getLimitedEditionProducts,
   getNewArrivalProducts,
   getProductById,
   getProductReviews,
   getProducts,
-  getSearchProducts,
   getTopRatedProducts,
 } from "@/api/product";
 
@@ -105,30 +103,6 @@ export const fetchProductById = createAsyncThunk(
   "products/fetchProductById",
   async (id: number) => {
     const data = await getProductById(id);
-    return data;
-  },
-);
-
-export const fetchSearchProducts = createAsyncThunk(
-  "products/fetchSearchProducts",
-  async (searchText: string) => {
-    const data = await getSearchProducts(searchText);
-    return data;
-  },
-);
-
-export const fetchFilteredProducts = createAsyncThunk(
-  "products/fetchFilteredProducts",
-  async (filters: {
-    category?: string;
-    flavors?: string[];
-    tags?: string[];
-    sizes?: string[];
-    minPrice?: number;
-    maxPrice?: number;
-    sort?: string;
-  }) => {
-    const data = await getFilteredProducts(filters);
     return data;
   },
 );
@@ -272,34 +246,6 @@ const productSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchProductById.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message || "Error";
-      })
-
-      .addCase(fetchSearchProducts.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchSearchProducts.fulfilled, (state, action) => {
-        state.loading = false;
-        state.items = action.payload;
-        state.error = null;
-      })
-      .addCase(fetchSearchProducts.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message || "Error";
-      })
-
-      .addCase(fetchFilteredProducts.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchFilteredProducts.fulfilled, (state, action) => {
-        state.loading = false;
-        state.items = action.payload;
-        state.error = null;
-      })
-      .addCase(fetchFilteredProducts.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || "Error";
       })
