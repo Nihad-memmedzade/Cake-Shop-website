@@ -7,14 +7,16 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "locales": "node scripts/check-locales.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check": "npm run lint && npm run locales && npm test && npm run build"
   },
   "dependencies": {
-    "-": "^0.0.1",
-    "@faker-js/faker": "^10.3.0",
     "@reduxjs/toolkit": "^2.11.2",
     "@types/leaflet": "^1.9.21",
     "axios": "^1.13.6",
+    "i18next": "^27.2.13",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.577.0",
     "react": "^19.2.0",
@@ -23,9 +25,7 @@
     "react-leaflet": "^5.0.0",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.11.0",
-    "save": "^2.9.0",
-    "swiper": "^12.0.3",
-    "use-query-params": "^2.2.2"
+    "swiper": "^12.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -44,5 +44,8 @@
   },
   "overrides": {
     "vite": "npm:rolldown-vite@7.2.5"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }
