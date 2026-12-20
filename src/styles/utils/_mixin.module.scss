@@ -56,22 +56,16 @@
   bottom: $bottom;
   z-index: $z-index;
 }
-
-// Responsive helper
 @mixin respond($breakpoint) {
   @media (max-width: map.get($breakpoints, $breakpoint)) {
     @content;
   }
 }
-
-// Reusable page container
 @mixin page-container($width: min(94%, 1400px)) {
   width: $width;
   margin-left: auto;
   margin-right: auto;
 }
-
-// Icon button
 @mixin icon-button($size: 42px, $background: #fff, $color: #51313a) {
   width: $size;
   height: $size;
@@ -84,16 +78,12 @@
   color: $color;
   transition: 0.2s ease;
 }
-
-// Truncate long text
 @mixin line-clamp($lines: 2) {
   display: -webkit-box;
   -webkit-line-clamp: $lines;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
-// Pink section title
 @mixin section-title {
   text-align: center;
   text-transform: uppercase;
@@ -102,15 +92,11 @@
   font-weight: 900;
   color: #b94867;
 }
-
-// Glass panel
 @mixin glass-panel {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(10px);
 }
-
-// Card hover
 @mixin lift-hover {
   transition:
     transform 0.25s ease,
