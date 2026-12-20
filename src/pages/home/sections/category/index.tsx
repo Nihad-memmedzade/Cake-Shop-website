@@ -84,7 +84,9 @@ export default function Category() {
               className={`category-card category-${meta.layout}`}
               role="button"
               tabIndex={0}
-              onClick={() => handleFilterClick(meta.filterKey, meta.filterValue)}
+              onClick={() =>
+                handleFilterClick(meta.filterKey, meta.filterValue)
+              }
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   handleFilterClick(meta.filterKey, meta.filterValue);

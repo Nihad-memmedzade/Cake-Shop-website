@@ -9,8 +9,8 @@ import "./limitedEdition.scss";
 
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 
-import PageLoader from "@/assets/components/pageLoader/pageLoader";
-import ProductCard from "@/assets/components/productCard/productCard";
+import PageLoader from "@/components/pageLoader/pageLoader";
+import ProductCard from "@/components/productCard/productCard";
 import { fetchLimitedEditionProducts } from "@/store/productSlice";
 import { useAppDispatch, useAppSelector, type RootState } from "@/store/store";
 

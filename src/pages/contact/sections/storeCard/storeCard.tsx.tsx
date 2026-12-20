@@ -1,12 +1,12 @@
 import style from "./storeCard.module.scss";
 
-interface StoreCardProps  {
+interface StoreCardProps {
   title: string;
   addressLine1: string;
   addressLine2: string;
   email: string;
   phone: string;
-};
+}
 
 export default function StoreCard({
   title,
@@ -40,4 +40,3 @@ export default function StoreCard({
     </section>
   );
 }
-

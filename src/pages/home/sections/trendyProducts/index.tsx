@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import ProductCard from "@/assets/components/productCard/productCard";
-import PageLoader from "@/assets/components/pageLoader/pageLoader";
+import ProductCard from "@/components/productCard/productCard";
+import PageLoader from "@/components/pageLoader/pageLoader";
 import { getLocalizedPath } from "@/helpers/languagePath";
 import {
   fetchAllProducts,
@@ -52,7 +52,7 @@ export default function TrendyProducts() {
     if (currentTab === "new arrivals") dispatch(fetchNewArrivalsProduct());
     if (currentTab === "best seller") dispatch(fetchBestSellerProducts());
     if (currentTab === "top rated") dispatch(fetchTopRatedProducts());
-  }, [dispatch, activeTab,i18n.language]);
+  }, [dispatch, activeTab, i18n.language]);
 
   return (
     <div className={style.products}>

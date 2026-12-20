@@ -1,4 +1,4 @@
-import Layout from "@/assets/components/layout";
+import Layout from "@/components/layout";
 import MainSlider from "./sections/mainSlider";
 import TrendyProducts from "./sections/trendyProducts";
 import Category from "./sections/category";
