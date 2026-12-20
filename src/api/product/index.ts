@@ -3,7 +3,8 @@ import i18n from "@/i18n";
 import type { CreateProductReviewPayload, ProductReview } from "@/types/review";
 import type { Product } from "@/types/product";
 
-const getProductLanguage = () => i18n.language?.split("-")[0] || "en";
+const getProductLanguage = () =>
+  i18n.resolvedLanguage?.split("-")[0] || i18n.language?.split("-")[0] || "en";
 
 export const getProducts = async () => {
   const response = await api.get("/products", {

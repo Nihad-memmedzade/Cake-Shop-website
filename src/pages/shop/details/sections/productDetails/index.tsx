@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getLocalizedPath } from "@/helpers/languagePath";
+import { getLocalizedPath, removeLanguageFromPath } from "@/helpers/languagePath";
 import { useMemo, useState } from "react";
 import { Heart, Star } from "lucide-react";
 import type { Product } from "@/types/product";
@@ -31,9 +31,14 @@ export default function ProductDetails({ product }: ProductDetailProps) {
   } | null;
 
   const fromPath = breadcrumbState?.from || "/products";
-  const fromLabel =
-    breadcrumbState?.fromLabel || t("pages.shop.detail.details.shop");
-  const showSourcePage = fromPath !== "/";
+  const source = removeLanguageFromPath(fromPath.split("?")[0]);
+  const showSourcePage = source !== "/";
+  const fromLabel = useMemo(() => {
+    if (source.startsWith("/account/wishlist")) return t("common.links.wishlist");
+    if (source.startsWith("/cart")) return t("common.cart.title");
+    if (source.startsWith("/products")) return t("pages.shop.detail.details.shop");
+    return breadcrumbState?.fromLabel || t("pages.shop.detail.details.shop");
+  }, [source, breadcrumbState?.fromLabel, t]);
 
   const finalPrice =
     product.discountedPrice > 0 ? product.discountedPrice : product.price;
@@ -111,26 +116,28 @@ export default function ProductDetails({ product }: ProductDetailProps) {
 
       <p className={styles.description}>{product.description}</p>
 
-      <div className={styles.optionRow}>
-        <p className={styles.optionLabel}>
-          {t("pages.shop.detail.details.size")}
-        </p>
+      {product.sizes.length > 0 && (
+        <div className={styles.optionRow}>
+          <p className={styles.optionLabel}>
+            {t("pages.shop.detail.details.size")}
+          </p>
 
-        <div className={styles.sizes}>
-          {product.sizes.map((size) => (
-            <button
-              key={size.id}
-              type="button"
-              className={`${styles.sizeBtn} ${
-                selectedSize === size.label ? styles.activeSize : ""
-              }`}
-              onClick={() => setSelectedSize(size.label)}
-            >
-              {size.label}
-            </button>
-          ))}
+          <div className={styles.sizes}>
+            {product.sizes.map((size) => (
+              <button
+                key={size.id}
+                type="button"
+                className={`${styles.sizeBtn} ${
+                  selectedSize === size.label ? styles.activeSize : ""
+                }`}
+                onClick={() => setSelectedSize(size.label)}
+              >
+                {size.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className={styles.cartRow}>
         <div className={styles.quantityBox}>
@@ -186,7 +193,7 @@ export default function ProductDetails({ product }: ProductDetailProps) {
         </p>
         <p>
           <span>{t("pages.shop.detail.details.selectedSize")}</span>{" "}
-          {selectedSize}
+          {selectedSize || "-"}
         </p>
       </div>
     </section>

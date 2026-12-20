@@ -15,6 +15,8 @@ import ErrorPage from "@/pages/error";
 export default function Details() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const language =
+    i18n.resolvedLanguage?.split("-")[0] || i18n.language?.split("-")[0] || "en";
   const dispatch = useAppDispatch();
   const productId = Number(id);
   const hasValidProductId = Number.isInteger(productId) && productId > 0;
@@ -27,11 +29,13 @@ export default function Details() {
     if (hasValidProductId) {
       dispatch(fetchProductById(productId));
     }
+  }, [dispatch, hasValidProductId, productId, language]);
 
+  useEffect(() => {
     return () => {
       dispatch(clearSelectedProduct());
     };
-  }, [dispatch, hasValidProductId, productId, i18n.language]);
+  }, [dispatch]);
 
   if (!hasValidProductId) {
     return <ErrorPage variant="productNotFound" />;
@@ -67,7 +71,7 @@ export default function Details() {
         <section className={style.productOverview}>
           <ProductSlider product={selectedProductById} />
           <ProductDetails
-            key={selectedProductById.id}
+            key={`${selectedProductById.id}:${selectedProductById.sizes?.[0]?.label ?? ""}`}
             product={selectedProductById}
           />
         </section>

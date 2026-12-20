@@ -15,6 +15,8 @@ export default function App() {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
 
   const { i18n } = useTranslation();
+  const language =
+    i18n.resolvedLanguage?.split("-")[0] || i18n.language?.split("-")[0] || "en";
 
   useEffect(() => {
     if (accessToken) void dispatch(getMeThunk());
@@ -28,13 +30,13 @@ export default function App() {
       dispatch(restoreGuestWishlist());
       dispatch(restoreGuestCart());
     }
-  }, [accessToken, dispatch, i18n.language]);
+  }, [accessToken, dispatch, language]);
 
   return (
     <Suspense fallback={null}>
       <Routes>
         {publicRoutes.map((route, index) => (
-          <React.Fragment key={index}>
+          <React.Fragment key={route.path || index}>
             <Route
               path={route.path}
               element={
@@ -44,7 +46,7 @@ export default function App() {
 
             {supportedLngs.map((lng) => (
               <Route
-                key={`${index}-${lng}`}
+                key={`${route.path}-${lng}`}
                 path={`/${lng}/${route.path.replace("/", "")}`}
                 element={
                   <LanguageMiddleware>{route.component}</LanguageMiddleware>

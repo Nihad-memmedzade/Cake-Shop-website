@@ -156,6 +156,7 @@ function HeaderContent({ initialSearchValue }: { initialSearchValue: string }) {
           </div>
 
           <HeaderActions
+            user={user}
             cartCount={cartCount}
             wishlistCount={wishlistItems.length}
             searchValue={searchValue}

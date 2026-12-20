@@ -43,6 +43,9 @@ export default function MobileMenu({
   onLogout,
 }: MobileMenuProps) {
   const { t } = useTranslation();
+  const userInitial = user
+    ? (user.fullName.trim()[0] || user.email.trim()[0] || "").toUpperCase()
+    : "";
   const navigate = useNavigate();
 
   const goToPage = (path: string) => {
@@ -102,7 +105,13 @@ export default function MobileMenu({
             onClick={handleUserClick}
             aria-label={t("common.links.account")}
           >
-            <img src={UserIcon} alt="" />
+            {userInitial ? (
+              <span className={style.userInitial} aria-hidden="true">
+                {userInitial}
+              </span>
+            ) : (
+              <img src={UserIcon} alt="" />
+            )}
           </button>
 
           <button
@@ -159,7 +168,13 @@ export default function MobileMenu({
           onClick={handleUserClick}
         >
           <span className={style.accountIcon}>
-            <img src={UserIcon} alt="" />
+            {userInitial ? (
+              <span className={style.userInitial} aria-hidden="true">
+                {userInitial}
+              </span>
+            ) : (
+              <img src={UserIcon} alt="" />
+            )}
           </span>
 
           <span>
